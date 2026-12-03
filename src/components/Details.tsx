@@ -1,6 +1,7 @@
 import type { Experience } from "../constants";
+import type { PortfolioCopy } from "../portfolioCopy";
 
-export function Details({ exp }: { exp: Experience }) {
+export function Details({ exp, copy }: { exp: Experience; copy: PortfolioCopy }) {
     return (
         <div className="mt-4 space-y-4 text-sm leading-relaxed text-zinc-700">
             {exp.bullets.length > 1 && (
@@ -10,7 +11,7 @@ export function Details({ exp }: { exp: Experience }) {
             )}
             {exp.projects && (
                 <section>
-                    <h4 className="font-semibold text-zinc-900">Projetos</h4>
+                    <h4 className="font-semibold text-zinc-900">{copy.projects}</h4>
                     <ul className="mt-2 space-y-3">
                         {exp.projects.map(({ name, description, link }) => (
                             <li key={name} className="rounded-xl border border-zinc-100 bg-zinc-50 p-3">
@@ -31,7 +32,7 @@ export function Details({ exp }: { exp: Experience }) {
                     </ul>
                 </section>
             )}
-            <p><span className="font-semibold text-zinc-900">Tecnologias</span> · {exp.stack}</p>
+            <p><span className="font-semibold text-zinc-900">{copy.technologies}</span> · {exp.stack}</p>
         </div>
     );
 }

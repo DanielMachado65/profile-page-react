@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { contactMeta, languageMeta, profile } from "./constants";
+import { contactMeta, getProfile, languageMeta, type Profile } from "./constants";
+import { portfolioCopy, portfolioLocales, type PortfolioCopy, type PortfolioLanguage } from "./portfolioCopy";
 import { PrintResume } from "./components/PrintResume";
 import { TimelineItem } from "./components/TimelineItem";
 import {
@@ -49,9 +50,10 @@ export function extractPeriodRange(period?: string): PeriodRange {
 
 // Static map of stack icons
 const stackIconMap = {
-  "Back-end": Server,
-  "Front-end": MonitorSmartphone,
-  "DevOps / Cloud": Server,
+  backend: Server,
+  frontend: MonitorSmartphone,
+  cloud: Server,
+  observability: Code2,
 } as const;
 
 // ---------- Hooks ----------
@@ -155,9 +157,9 @@ const EducationItem = React.memo(function EducationItem({
 const LanguageItem = React.memo(function LanguageItem({
   l,
 }: {
-  l: { name: string; level: string };
+  l: Profile["languages"][number];
 }) {
-  const styles = languageMeta[l.level as keyof typeof languageMeta] ?? languageMeta.default;
+  const styles = languageMeta[l.level];
   return (
     <li className="rounded-2xl border border-zinc-200 bg-white px-4 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow">
       <div className="flex items-center justify-between gap-4">
@@ -167,11 +169,11 @@ const LanguageItem = React.memo(function LanguageItem({
           </span>
           <div className="flex flex-col">
             <span className="text-sm font-semibold text-zinc-800 md:text-base">{l.name}</span>
-            {styles.caption && <span className="text-xs text-zinc-500">{styles.caption}</span>}
+            <span className="text-xs text-zinc-500">{l.caption}</span>
           </div>
         </div>
         <span className={`rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${styles.badge}`}>
-          {l.level}
+          {l.levelLabel}
         </span>
       </div>
       <div className={`mt-4 h-2 w-full overflow-hidden rounded-full ${styles.track}`}>
@@ -184,10 +186,9 @@ const LanguageItem = React.memo(function LanguageItem({
 const StackItem = React.memo(function StackItem({
   stack,
 }: {
-  stack: { area: string; items: readonly string[] };
+  stack: Profile["techStacks"][number];
 }) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const Icon = (stackIconMap as any)[stack.area] ?? Code2;
+  const Icon = stackIconMap[stack.id];
   return (
     <li className="rounded-2xl border border-zinc-200 bg-white px-4 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow">
       <div className="flex items-start gap-3">
@@ -203,54 +204,102 @@ const StackItem = React.memo(function StackItem({
   );
 });
 
+const languageStorageKey = "portfolio-language";
+
+function getInitialLanguage(): PortfolioLanguage {
+  const requested = new URLSearchParams(window.location.search).get("lang");
+  if (requested === "pt" || requested === "en") return requested;
+
+  try {
+    return window.localStorage.getItem(languageStorageKey) === "en" ? "en" : "pt";
+  } catch {
+    return "pt";
+  }
+}
+
 export default function ResumePage() {
+  const [language, setLanguage] = useState(getInitialLanguage);
+  const profile = useMemo(() => getProfile(language), [language]);
+  const copy = portfolioCopy[language];
+  const locale = portfolioLocales[language].tag;
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = copy.pageTitle(profile.name);
+  }, [locale, copy, profile.name]);
+
+  function changeLanguage(next: PortfolioLanguage) {
+    setLanguage(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", next);
+    window.history.replaceState(window.history.state, "", url);
+
+    try {
+      window.localStorage.setItem(languageStorageKey, next);
+    } catch {
+      // The current URL keeps the selection when storage is unavailable.
+    }
+  }
+
   return (
     <>
-      <PortfolioScreen />
-      <PrintResume />
+      <PortfolioScreen profile={profile} copy={copy} language={language} onLanguageChange={changeLanguage} />
+      <PrintResume profile={profile} copy={copy} language={language} />
     </>
   );
 }
 
-function PortfolioScreen() {
+function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
+  profile: Profile;
+  copy: PortfolioCopy;
+  language: PortfolioLanguage;
+  onLanguageChange: (language: PortfolioLanguage) => void;
+}) {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const lineProgress = useRafScrollProgress(timelineRef as React.RefObject<HTMLElement>);
+  const locale = portfolioLocales[language].tag;
 
   const profileInitials = useMemo(() => {
-    const name = profile?.name || "";
-    return name
+    return profile.name
       .split(/\s+/)
       .filter(Boolean)
       .map((part) => part[0]?.toUpperCase() ?? "")
       .join("")
       .slice(0, 2);
-  }, []);
+  }, [profile.name]);
 
   const currentDateLabel = useMemo(() => {
     const label = new Date()
-      .toLocaleDateString("pt-BR", { month: "short", year: "numeric" })
+      .toLocaleDateString(locale, { month: "short", year: "numeric" })
       .replace(/\./g, "");
-    return label.toLocaleUpperCase();
-  }, []);
+    return label.toLocaleUpperCase(locale);
+  }, [locale]);
 
   const experienceSummary = useMemo(() => {
     const ranges = profile.experiences
-      .map((exp: { period?: string }) => extractPeriodRange(exp.period))
-      .filter((r: PeriodRange) => r.start > 0);
+      .map((exp) => extractPeriodRange(exp.period))
+      .filter((range) => range.start > 0);
 
-    if (ranges.length === 0) return { label: "", years: 0 };
+    if (ranges.length === 0) return "";
 
     const earliestStart = Math.min(...ranges.map((r) => r.start));
     const totalYears = (Date.now() - earliestStart) / MS_YEAR;
 
-    let proficiency = "Júnior" as "Júnior" | "Pleno" | "Sênior" | "Especialista";
-    if (totalYears >= 10) proficiency = "Especialista";
-    else if (totalYears >= 6) proficiency = "Sênior";
-    else if (totalYears >= 3) proficiency = "Pleno";
+    const { seniority } = copy;
+    let proficiency = seniority.junior;
+    if (totalYears >= 10) proficiency = seniority.specialist;
+    else if (totalYears >= 6) proficiency = seniority.senior;
+    else if (totalYears >= 3) proficiency = seniority.mid;
 
-    const formattedYears = totalYears >= 1 ? `${totalYears.toFixed(1)} anos` : `${Math.round(totalYears * 12)} meses`;
-    return { label: `≈ ${formattedYears} de experiência · Nível ${proficiency}`, years: totalYears };
-  }, []);
+    const hasFullYear = totalYears >= 1;
+    const duration = new Intl.NumberFormat(locale, {
+      style: "unit",
+      unit: hasFullYear ? "year" : "month",
+      unitDisplay: "long",
+      maximumFractionDigits: hasFullYear ? 1 : 0,
+    }).format(hasFullYear ? totalYears : totalYears * 12);
+    return copy.experienceDuration(duration, proficiency);
+  }, [copy, locale, profile.experiences]);
 
   // Reveal sections
   const educationReveal = useReveal(0.2);
@@ -263,14 +312,30 @@ function PortfolioScreen() {
 
   return (
     <main className="portfolio-screen min-h-screen bg-zinc-50 text-zinc-800">
-      <header className="mx-auto max-w-6xl px-6 pt-10 pb-6">
+      <header className="mx-auto max-w-6xl px-6 pt-6 pb-6">
+        <div className="mb-5 flex justify-end">
+          <div role="group" aria-label={copy.languagePicker} className="inline-flex gap-1 rounded-full border border-zinc-200 bg-white p-1 shadow-sm">
+            {(["pt", "en"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                lang={portfolioLocales[option].tag}
+                aria-pressed={language === option}
+                onClick={() => onLanguageChange(option)}
+                className="rounded-full px-3.5 py-1.5 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 aria-pressed:bg-blue-50 aria-pressed:text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-700"
+              >
+                {portfolioLocales[option].label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center">
           <div className="flex items-start gap-4 sm:gap-5">
             <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white bg-gradient-to-br from-blue-100 via-white to-blue-50 shadow-md ring-4 ring-blue-100/70 sm:h-36 sm:w-36">
               {profile.photo ? (
                 <img
                   src={profile.photo}
-                  alt={`Foto de ${profile.name}`}
+                  alt={copy.photoAlt(profile.name)}
                   className="h-full w-full object-cover"
                   loading="lazy"
                   decoding="async"
@@ -280,34 +345,27 @@ function PortfolioScreen() {
               )}
             </div>
             <div>
-              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{profile.name || "Nome do Usuário"}</h1>
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{profile.name}</h1>
               <p className="text-lg text-zinc-600 mt-1">{profile.title}</p>
-              {experienceSummary.label && <p className="text-sm text-zinc-500 mt-2">{experienceSummary.label}</p>}
+              {experienceSummary && <p className="text-sm text-zinc-500 mt-2">{experienceSummary}</p>}
               <button
                 type="button"
                 onClick={() => window.print()}
                 className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               >
                 <FileDown aria-hidden="true" className="h-4 w-4 shrink-0" />
-                Exportar PDF
+                {copy.exportPdf}
               </button>
             </div>
           </div>
 
-          <nav className="grid min-w-0 gap-3 sm:grid-cols-2" aria-label="Informações de contato">
-            {profile.contacts?.map((c: {
-              id?: string;
-              label: string;
-              value: string;
-              href?: string;
-            }) => {
-              const meta = contactMeta[c.label as keyof typeof contactMeta] ?? contactMeta.default;
-              const { icon: Icon, card, iconWrap } = meta;
-              const isExternal = c.href?.startsWith("http");
-              const key = c.id || c.href || c.value || c.label;
+          <nav className="grid min-w-0 gap-3 sm:grid-cols-2" aria-label={copy.contactDetails}>
+            {profile.contacts.map((c) => {
+              const { icon: Icon, card, iconWrap } = contactMeta[c.id];
+              const isExternal = c.href.startsWith("http");
               return (
                 <a
-                  key={key}
+                  key={c.id}
                   href={c.href}
                   className={`group flex min-w-0 items-center gap-3 rounded-2xl border bg-white/80 px-4 py-3 shadow-sm transition hover:-translate-y-0.5 ${card}`}
                   target={isExternal ? "_blank" : undefined}
@@ -335,8 +393,8 @@ function PortfolioScreen() {
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-lg font-semibold text-zinc-900">Resumo</h2>
-              <p className="text-xs text-zinc-500">Perfil profissional e áreas de atuação</p>
+              <h2 className="text-lg font-semibold text-zinc-900">{copy.summary.title}</h2>
+              <p className="text-xs text-zinc-500">{copy.summary.subtitle}</p>
             </div>
           </header>
           <p className="mt-5 text-sm leading-relaxed text-zinc-700 md:text-base">{profile.summary}</p>
@@ -348,8 +406,8 @@ function PortfolioScreen() {
               <BriefcaseBusiness className="h-6 w-6" />
             </span>
             <div>
-              <h2 className="text-xl font-semibold text-zinc-900">Experiência profissional</h2>
-              <p className="text-sm text-zinc-500">Projetos recentes, impacto e tecnologias chave</p>
+              <h2 className="text-xl font-semibold text-zinc-900">{copy.experience.title}</h2>
+              <p className="text-sm text-zinc-500">{copy.experience.subtitle}</p>
             </div>
           </header>
 
@@ -365,7 +423,7 @@ function PortfolioScreen() {
             </span>
             <ol className="grid gap-6 md:gap-10">
               {profile.experiences.map((exp, i) => (
-                <TimelineItem key={exp.company} exp={exp} side={i % 2 === 0 ? "left" : "right"} />
+                <TimelineItem key={exp.company} exp={exp} side={i % 2 === 0 ? "left" : "right"} copy={copy} />
               ))}
             </ol>
           </div>
@@ -381,13 +439,13 @@ function PortfolioScreen() {
                 <GraduationCap className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-lg font-semibold text-zinc-900">Educação</h2>
-                <p className="text-xs text-zinc-500">Formação acadêmica e programas recentes</p>
+                <h2 className="text-lg font-semibold text-zinc-900">{copy.education.title}</h2>
+                <p className="text-xs text-zinc-500">{copy.education.subtitle}</p>
               </div>
             </header>
             <ul className="mt-5 flex flex-col gap-4">
-              {profile.education?.map((e: { course: string; period: string; org: string; location: string }) => (
-                <EducationItem key={`${e.course}-${e.period}`} e={e} />
+              {profile.education.map((e) => (
+                <EducationItem key={e.period} e={e} />
               ))}
             </ul>
           </section>
@@ -401,12 +459,12 @@ function PortfolioScreen() {
                 <Languages className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-lg font-semibold text-zinc-900">Idiomas</h2>
-                <p className="text-xs text-zinc-500">Proficiência em comunicação</p>
+                <h2 className="text-lg font-semibold text-zinc-900">{copy.languages.title}</h2>
+                <p className="text-xs text-zinc-500">{copy.languages.subtitle}</p>
               </div>
             </header>
             <ul className="mt-5 flex flex-col gap-3">
-              {profile.languages?.map((l: { name: string; level: string }) => (
+              {profile.languages.map((l) => (
                 <LanguageItem key={l.name} l={l} />
               ))}
             </ul>
@@ -421,20 +479,22 @@ function PortfolioScreen() {
                 <Code2 className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-lg font-semibold text-zinc-900">Stack técnico</h2>
-                <p className="text-xs text-zinc-500">Principais ecossistemas em que atuo</p>
+                <h2 className="text-lg font-semibold text-zinc-900">{copy.stack.title}</h2>
+                <p className="text-xs text-zinc-500">{copy.stack.subtitle}</p>
               </div>
             </header>
             <ul className="mt-5 flex flex-col gap-3">
-              {profile.techStacks?.map((stack: { area: string; items: readonly string[] }) => (
-                <StackItem key={stack.area} stack={stack} />
+              {profile.techStacks.map((stack) => (
+                <StackItem key={stack.id} stack={stack} />
               ))}
             </ul>
           </section>
         </div>
       </section>
 
-      <footer className="mx-auto max-w-5xl px-6 py-10 text-xs text-zinc-500">Última atualização: {new Date().toLocaleDateString()}</footer>
+      <footer className="mx-auto max-w-5xl px-6 py-10 text-xs text-zinc-500">
+        {copy.lastUpdated} · {new Date().toLocaleDateString(locale)}
+      </footer>
     </main>
   );
 }

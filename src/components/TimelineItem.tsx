@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Calendar, Building2, MapPin } from "lucide-react";
 import { formatPeriod, type Experience } from "../constants";
+import type { PortfolioCopy } from "../portfolioCopy";
 import { Details } from "./Details";
 
-export function TimelineItem({ exp, side }: { exp: Experience; side: "left" | "right" }) {
+export function TimelineItem({ exp, side, copy }: { exp: Experience; side: "left" | "right"; copy: PortfolioCopy }) {
     const [open, setOpen] = useState(false);
     const detailsId = useId();
     const isLeft = side === "left";
@@ -71,10 +72,10 @@ export function TimelineItem({ exp, side }: { exp: Experience; side: "left" | "r
                             aria-expanded={open}
                             aria-controls={detailsId}
                         >
-                            {open ? "Ocultar detalhes" : "Ver detalhes"}
+                            {open ? copy.hideDetails : copy.showDetails}
                         </button>
                         <div id={detailsId} hidden={!open}>
-                            <Details exp={exp} />
+                            <Details exp={exp} copy={copy} />
                         </div>
                     </div>
                 </article>

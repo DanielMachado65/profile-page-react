@@ -1,20 +1,21 @@
 import { Phone, Mail, Github, Linkedin, Instagram } from "lucide-react";
+import { localize, type LocalizedText, type PortfolioLanguage } from "./portfolioCopy";
 
-export type ExperienceProject = {
-  name: string;
-  description: string;
-  link?: { label: string; href: string };
+type ExperienceProject<Text> = {
+  name: Text;
+  description: Text;
+  link?: { label: Text; href: string };
 };
 
-export type Experience = {
+export type Experience<Text = string> = {
   role: string;
   company: string;
-  companyContext?: string;
-  location?: string;
+  companyContext?: Text;
+  location?: Text;
   period?: string;
-  bullets: readonly string[];
-  projects?: readonly ExperienceProject[];
-  stack: string;
+  bullets: readonly Text[];
+  projects?: readonly ExperienceProject<Text>[];
+  stack: Text;
 };
 
 export function formatPeriod(period: string, separator = " – ") {
@@ -22,55 +23,67 @@ export function formatPeriod(period: string, separator = " – ") {
   return parts[0] === parts.at(-1) ? parts[0] : parts.join(separator);
 }
 
-export const profile = {
+const curitiba = { pt: "Curitiba (Brasil)", en: "Curitiba (Brazil)" };
+const university = { pt: "UFPR — Universidade Federal do Paraná", en: "UFPR — Federal University of Paraná" };
+const educationLocation = { pt: "Curitiba, Brasil", en: "Curitiba, Brazil" };
+
+const profile = {
   name: "Daniel Machado Pintos",
   title: "Tech Lead · Software Engineer",
   photo: "https://github.com/danielmachado65.png",
+  portfolioUrl: "https://danielmachado65.github.io/profile-page-react/",
   contacts: [
     {
-      label: "Telefone",
+      id: "phone",
+      label: { pt: "Telefone", en: "Phone" },
       value: "+55 41 99887-8877",
       href: "tel:+5541998878877",
     },
     {
-      label: "E-mail",
+      id: "email",
+      label: { pt: "E-mail", en: "Email" },
       value: "danielmachadopintos@gmail.com",
       href: "mailto:danielmachadopintos@gmail.com",
     },
     {
+      id: "github",
       label: "GitHub",
       value: "github.com/danielmachado65",
       href: "https://github.com/danielmachado65",
     },
     {
+      id: "linkedin",
       label: "LinkedIn",
       value: "linkedin.com/in/daniel-machado-pintos",
       href: "https://www.linkedin.com/in/daniel-machado-pintos",
     },
   ],
-  summary:
-    "Tech Lead e engenheiro de software full-stack com experiência em liderança de equipes, aquisição de clientes e experimentação orientada por métricas. Atuação com Ruby, Go, Elixir, TypeScript, Vue.js e React, além de arquitetura de microsserviços, sistemas de recomendação, IA e infraestrutura na AWS.",
+  summary: {
+    pt: "Tech Lead e engenheiro de software full-stack com experiência em liderança de equipes, aquisição de clientes e experimentação orientada por métricas. Atuação com Ruby, Go, Elixir, TypeScript, Vue.js e React, além de arquitetura de microsserviços, sistemas de recomendação, IA e infraestrutura na AWS.",
+    en: "Tech Lead and full-stack software engineer with experience leading teams, building customer acquisition flows, and running data-driven experiments. Hands-on experience with Ruby, Go, Elixir, TypeScript, Vue.js, React, microservices, recommendation systems, AI, and AWS infrastructure.",
+  },
   education: [
     {
-      course: "Pós-graduação em Agile Software Development",
-      org: "UFPR — Universidade Federal do Paraná",
-      location: "Curitiba, Brasil",
+      course: { pt: "Pós-graduação em Agile Software Development", en: "Postgraduate Program in Agile Software Development" },
+      org: university,
+      location: educationLocation,
       period: "2024–2025",
     },
     {
-      course: "B.Sc. em Systems Analysis",
-      org: "UFPR — Universidade Federal do Paraná",
-      location: "Curitiba, Brasil",
+      course: { pt: "B.Sc. em Systems Analysis", en: "B.Sc. in Systems Analysis" },
+      org: university,
+      location: educationLocation,
       period: "2017–2020",
     },
   ],
   languages: [
-    { name: "Português", level: "Nativo" },
-    { name: "Inglês", level: "Avançado" },
-    { name: "Espanhol", level: "Básico" },
+    { name: { pt: "Português", en: "Portuguese" }, level: "native" },
+    { name: { pt: "Inglês", en: "English" }, level: "advanced" },
+    { name: { pt: "Espanhol", en: "Spanish" }, level: "basic" },
   ],
   techStacks: [
     {
+      id: "backend",
       area: "Back-end",
       items: [
         "Ruby",
@@ -90,10 +103,11 @@ export const profile = {
         "Kafka",
         "Docker",
         "Kubernetes",
-        "Microsserviços",
+        { pt: "Microsserviços", en: "Microservices" },
       ],
     },
     {
+      id: "frontend",
       area: "Front-end",
       items: [
         "React",
@@ -107,6 +121,7 @@ export const profile = {
       ],
     },
     {
+      id: "cloud",
       area: "DevOps / Cloud",
       items: [
         "AWS",
@@ -120,7 +135,8 @@ export const profile = {
       ],
     },
     {
-      area: "Observabilidade e experimentação",
+      id: "observability",
+      area: { pt: "Observabilidade e experimentação", en: "Observability and Experimentation" },
       items: ["Datadog", "Grafana", "PostHog", "Metabase", "Google Tag Manager", "Unleash", "VWO"],
     },
   ],
@@ -130,64 +146,91 @@ export const profile = {
       role: "Tech Lead",
       company: "Clicksign",
       bullets: [
-        "Liderei um time de cinco pessoas responsável pela aquisição de clientes, alinhando prioridades entre PM, VL e engenharia.",
-        "Acompanhei métricas do funil de aquisição para orientar decisões de produto e avaliar experimentos. Usei Unleash para gerenciar feature flags e VWO para testes A/B.",
+        {
+          pt: "Liderei um time de 5 pessoas na aquisição de clientes, alinhando prioridades de produto e engenharia com PM e VL.",
+          en: "Led a 5-person customer acquisition team, aligning product and engineering priorities with the product manager (PM) and VL.",
+        },
+        {
+          pt: "Usei métricas do funil de aquisição para orientar decisões de produto e avaliar testes A/B no VWO, com feature flags gerenciadas no Unleash.",
+          en: "Used acquisition funnel metrics to guide product decisions and evaluate A/B tests in VWO, with feature flags managed in Unleash.",
+        },
       ],
       projects: [
         {
-          name: "CMS de experimentação e recomendação de planos",
-          description:
-            "Liderei a implantação do Strapi para separar a apresentação no front-end da configuração dos experimentos. O CMS permitia controlar componentes por grupo de usuários e gerenciar planos e recomendações de produtos.",
+          name: { pt: "CMS de experimentação e recomendação de planos", en: "CMS for experimentation and plan recommendations" },
+          description: {
+            pt: "Liderei a implantação do CMS Strapi, desacoplando a configuração dos experimentos do front-end e habilitando testes por grupo de usuários e gestão de recomendações de planos.",
+            en: "Led the Strapi CMS rollout, decoupling experiment configuration from the front end and enabling tests by user cohort and management of plan recommendations.",
+          },
           link: {
-            label: "Ver seleção de planos",
+            label: { pt: "Ver seleção de planos", en: "View plan selection" },
             href: "https://app.clicksign.com/app/checkout/accounts/905268/plans",
           },
         },
         {
           name: "Fast Checkout",
-          description:
-            "Liderei a migração incremental do checkout do monólito para um microsserviço, com mensageria via Amazon SQS e comunicação pela rede interna. Automatizei o fluxo com Cypress e testes de integração com K9.",
+          description: {
+            pt: "Liderei a migração incremental do Fast Checkout do monólito para um microsserviço com Amazon SQS e rede interna. Automatizei a validação do fluxo com Cypress e testes de integração com K9.",
+            en: "Led the incremental migration of Fast Checkout from the monolith to a microservice using Amazon SQS and internal networking. Automated checkout validation with Cypress and K9 integration tests.",
+          },
           link: {
-            label: "Ver Fast Checkout",
+            label: { pt: "Ver Fast Checkout", en: "View Fast Checkout" },
             href: "https://app.clicksign.com/app/fast_checkout/email?plan=start_50",
           },
         },
         {
-          name: "Cadastro simplificado",
-          description:
-            "Participei do desenvolvimento de um fluxo simplificado de cadastro e onboarding, testado como experimento de aquisição de clientes.",
+          name: { pt: "Cadastro simplificado", en: "Simplified sign-up" },
+          description: {
+            pt: "Desenvolvi com o time um fluxo simplificado de cadastro e onboarding para testar uma jornada mais curta de aquisição.",
+            en: "Helped build and test a simplified sign-up and onboarding flow as a shorter path for customer acquisition.",
+          },
           link: {
-            label: "Ver cadastro",
+            label: { pt: "Ver cadastro", en: "View sign-up" },
             href: "https://app.clicksign.com/signup?self_onboarding=true",
           },
         },
         {
-          name: "Outbox Pattern para validações de segurança",
-          description:
-            "Iniciei a adoção do Outbox Pattern para publicar eventos via Amazon SNS e consultar a Receita Federal de forma assíncrona, sem interromper a jornada do usuário.",
+          name: { pt: "Outbox Pattern para validações de segurança", en: "Outbox pattern for security checks" },
+          description: {
+            pt: "Iniciei a adoção do Outbox Pattern com Amazon SNS para executar validações de segurança na Receita Federal de forma assíncrona, sem bloquear o fluxo do usuário.",
+            en: "Initiated adoption of the outbox pattern with Amazon SNS so security checks with Brazil’s Federal Revenue Service could run in the background while users continued through the flow.",
+          },
         },
         {
-          name: "Júlia, assistente conversacional de IA",
-          description:
-            "Implementei a lógica da assistente de aquisição de produtos, com processamento distribuído por filas, integração com o n8n e registro do processamento no Redis.",
+          name: { pt: "Júlia, assistente conversacional de IA", en: "Júlia, conversational AI assistant" },
+          description: {
+            pt: "Implementei a lógica da Júlia, assistente de IA para aquisição de produtos, com processamento distribuído por filas, integração com n8n e registro de processamento no Redis.",
+            en: "Implemented the logic for Júlia, a conversational AI assistant that helps customers purchase products, using distributed queues, n8n integration, and processing records stored in Redis.",
+          },
           link: {
-            label: "Ver assistente Júlia",
+            label: { pt: "Ver assistente Júlia", en: "View the Júlia assistant" },
             href: "https://app.clicksign.com/onboarding/ai/chat",
           },
         },
       ],
-      stack:
-        "Ruby, Go, Vue.js, AWS (SQS e SNS), Terraform, Docker, Datadog, PostHog, Google Tag Manager (GTM), Metabase, Grafana, Unleash, VWO, Strapi, Cypress, K9, n8n e Redis.",
+      stack: {
+        pt: "Ruby, Go, Vue.js, AWS (SQS e SNS), Terraform, Docker, Datadog, PostHog, Google Tag Manager (GTM), Metabase, Grafana, Unleash, VWO, Strapi, Cypress, K9, n8n e Redis.",
+        en: "Ruby, Go, Vue.js, AWS (SQS and SNS), Terraform, Docker, Datadog, PostHog, Google Tag Manager (GTM), Metabase, Grafana, Unleash, VWO, Strapi, Cypress, K9, n8n, and Redis.",
+      },
     },
     {
       role: "Senior Developer (Developer + DevOps)",
       company: "Olho no Carro → Gringo → Sem Parar",
-      location: "São Paulo (Brasil)",
+      location: { pt: "São Paulo (Brasil)", en: "São Paulo (Brazil)" },
       period: "2023–2025",
       bullets: [
-        "Evolução do sistema core que alimenta o app e liderança em migração de front-end de monólitos para sub-fronts modulares.",
-        "Entrega de serviço de mensagens em TypeScript + Go e solução de user tracking (AWS Lambda, RabbitMQ, Google Cloud Data Lake).",
-        "Vivência em 2 processos de aquisição, do estágio startup à escala internacional.",
+        {
+          pt: "Evoluí o sistema central do app e liderei a migração de front-ends monolíticos para aplicações modulares.",
+          en: "Developed the core system behind the app and led the migration from monolithic front ends to modular front-end applications.",
+        },
+        {
+          pt: "Entreguei um serviço de mensagens em TypeScript e Go e uma solução de rastreamento de usuários com AWS Lambda, RabbitMQ e Google Cloud Data Lake.",
+          en: "Delivered a messaging service in TypeScript and Go and a user tracking solution using AWS Lambda, RabbitMQ, and a Google Cloud data lake.",
+        },
+        {
+          pt: "Acompanhei 2 aquisições enquanto a empresa crescia de startup para uma operação internacional.",
+          en: "Worked through two company acquisitions as the business grew from a startup to international scale.",
+        },
       ],
       stack:
         "TypeScript (NestJS), React, Node, Go, Elixir, Flutter, RabbitMQ, AWS Lambda & Lambda@Edge, microservices, MongoDB, PostgreSQL, EventBridge; Infra: AWS (API Gateway, SQS, SES, ECS, ECR, EC2…), Pulumi, Docker.",
@@ -195,13 +238,22 @@ export const profile = {
     {
       role: "Senior Full-Stack Developer + DevOps",
       company: "VidMob",
-      companyContext: "Atuação iniciada na Chiligum, que se tornou subsidiária da VidMob.",
-      location: "São Paulo (BR) / Nova York (EUA)",
+      companyContext: { pt: "Atuação iniciada na Chiligum, que se tornou subsidiária da VidMob.", en: "Started at Chiligum, which later became a VidMob subsidiary." },
+      location: { pt: "São Paulo (BR) / Nova York (EUA)", en: "São Paulo (Brazil) / New York (US)" },
       period: "2021–2023",
       bullets: [
-        "Construção e otimização de aplicações e integrações com foco em arquitetura e microserviços.",
-        "Projetos em Ruby (automação criativa), Elixir (escalabilidade), módulos em Java para pipelines de mídia e front-ends em React com design system próprio.",
-        "Acompanhamento de aquisição internacional e trabalho presencial em Nova York.",
+        {
+          pt: "Construí e otimizei aplicações e integrações com foco em arquitetura de software e microsserviços.",
+          en: "Built and optimized applications and integrations with a focus on software architecture and microservices.",
+        },
+        {
+          pt: "Desenvolvi automações criativas em Ruby, soluções de escalabilidade em Elixir, módulos Java para pipelines de mídia e front-ends React com design system próprio.",
+          en: "Worked on creative automation in Ruby, scalability in Elixir, Java modules for media pipelines, and React front ends using an in-house design system.",
+        },
+        {
+          pt: "Acompanhei uma aquisição internacional e trabalhei presencialmente em Nova York.",
+          en: "Worked through an international acquisition and spent time working on-site in New York.",
+        },
       ],
       stack:
         "Ruby (Rails, Sinatra DDL), TypeScript (Node), Elixir (Phoenix), Angular, React, Sidekiq, Docker, Java (Maven), microservices, Vector, MongoDB, PostgreSQL, GraphQL; Infra: AWS (CloudFormation, Lambda, EC2, API Gateway…), Terraform.",
@@ -209,23 +261,38 @@ export const profile = {
     {
       role: "Mid-Level Full-Stack Developer",
       company: "Pontomais",
-      location: "Curitiba (Brasil)",
+      location: curitiba,
       period: "2020–2021",
       bullets: [
-        "Manutenção e evolução de sistemas de RH e controle de ponto, atuando em Ruby no back-end e React no front-end.",
-        "Melhorias de performance, correção de issues críticas e entregas de features incrementais.",
-        "Uso de Google Cloud para deploy, monitoramento e escalabilidade, garantindo estabilidade do produto.",
+        {
+          pt: "Mantive e evoluí sistemas de RH e controle de ponto com Ruby no back-end e React no front-end.",
+          en: "Maintained and developed HR and time-tracking systems using Ruby on the back end and React on the front end.",
+        },
+        {
+          pt: "Melhorei o desempenho, corrigi problemas críticos e entreguei funcionalidades de forma incremental.",
+          en: "Improved performance, fixed critical issues, and delivered features incrementally.",
+        },
+        {
+          pt: "Usei Google Cloud para implantar, monitorar e escalar o produto mantendo sua estabilidade.",
+          en: "Used Google Cloud to deploy, monitor, and scale the product while maintaining stability.",
+        },
       ],
       stack: "Ruby, React; Infra: Google Cloud.",
     },
     {
       role: "Mid-Level Full-Stack Developer (Contract)",
       company: "Checkplant Sistemas",
-      location: "Curitiba (Brasil)",
+      location: curitiba,
       period: "2020-2020",
       bullets: [
-        "Contrato de curto prazo focado em manutenção e evolução de sistemas para agronomia.",
-        "Atuação em bug fixing, melhorias de features e suporte a serviços de rastreio de eventos geológicos.",
+        {
+          pt: "Mantive e evoluí sistemas para agronomia em um contrato de curto prazo.",
+          en: "Completed a short-term contract maintaining and improving agronomy software.",
+        },
+        {
+          pt: "Corrigi problemas, aprimorei funcionalidades e dei suporte a serviços de rastreamento de eventos geológicos.",
+          en: "Fixed bugs, improved features, and supported services that track geological events.",
+        },
       ],
       stack:
         "Ruby, Elixir, Java (Maven), TypeScript (NestJS), React; Infra: AWS (Terraform, EventBridge).",
@@ -233,53 +300,62 @@ export const profile = {
     {
       role: "Full-Stack Developer (Junior → Mid-Level)",
       company: "Social Wave",
-      location: "Curitiba (Brasil)",
+      location: curitiba,
       period: "2018–2020",
       bullets: [
-        "Manutenção e evolução de aplicação de ticketing para eventos orgânicos.",
-        "Projetos chave: novo fluxo de checkout, migração de site legado para SPA moderna e migração de infraestrutura para AWS.",
+        {
+          pt: "Mantive e evoluí uma plataforma de venda de ingressos para eventos orgânicos.",
+          en: "Maintained and developed an event ticketing platform.",
+        },
+        {
+          pt: "Desenvolvi um novo checkout, migrei o site legado para uma aplicação de página única (SPA) e movi a infraestrutura para AWS.",
+          en: "Built a new checkout flow, migrated a legacy site to a modern single-page application, and moved infrastructure to AWS.",
+        },
       ],
       stack: "Ruby (Rails & Padrino), React (MobX), React Native.",
     },
     {
       role: "Full-Stack Developer (Junior)",
       company: "Grupo ABL",
-      location: "Curitiba (Brasil)",
+      location: curitiba,
       period: "2017-2018",
       bullets: [
-        "Atuação com IA e blockchain, desenvolvendo soluções de reconhecimento de fala com TensorFlow e DialogFlow.",
+        {
+          pt: "Atuei em projetos de IA e blockchain e desenvolvi soluções de reconhecimento de fala com TensorFlow e Dialogflow.",
+          en: "Worked on AI and blockchain projects and developed speech recognition solutions with TensorFlow and Dialogflow.",
+        },
       ],
       stack: "Java, Python.",
     },
-  ] satisfies readonly Experience[],
+  ] satisfies readonly Experience<LocalizedText>[],
 } as const;
 
 export const contactMeta = {
-  Telefone: {
+  phone: {
     icon: Phone,
     card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
       "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
-  "E-mail": {
+  email: {
     icon: Mail,
     card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
       "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
-  GitHub: {
+  github: {
     icon: Github,
     card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
       "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
-  LinkedIn: {
+  linkedin: {
     icon: Linkedin,
     card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
       "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
-  Instagram: {
+  instagram: {
     icon: Instagram,
     card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
@@ -294,44 +370,83 @@ export const contactMeta = {
 } as const;
 
 export const languageMeta = {
-  Nativo: {
+  native: {
     percent: 100,
     bar: "from-blue-500 via-blue-600 to-blue-700",
     track: "bg-blue-100",
     iconWrap: "bg-blue-50 text-blue-600",
     badge: "bg-blue-100 text-blue-700",
-    caption: "Fluência nativa",
+    label: { pt: "Nativo", en: "Native" },
+    caption: { pt: "Fluência nativa", en: "Native fluency" },
   },
-  Avançado: {
+  advanced: {
     percent: 85,
     bar: "from-blue-400 via-blue-500 to-blue-600",
     track: "bg-blue-100/80",
     iconWrap: "bg-blue-50 text-blue-600",
     badge: "bg-blue-50 text-blue-600",
-    caption: "Comunica com alta proficiência",
+    label: { pt: "Avançado", en: "Advanced" },
+    caption: { pt: "Comunica com alta proficiência", en: "High proficiency in communication" },
   },
-  Intermediário: {
+  intermediate: {
     percent: 65,
     bar: "from-blue-300 via-blue-400 to-blue-500",
     track: "bg-blue-100/70",
     iconWrap: "bg-blue-50 text-blue-600",
     badge: "bg-blue-50 text-blue-600",
-    caption: "Boa compreensão com ajustes pontuais",
+    label: { pt: "Intermediário", en: "Intermediate" },
+    caption: { pt: "Boa compreensão com ajustes pontuais", en: "Good comprehension with occasional clarification" },
   },
-  Básico: {
+  basic: {
     percent: 40,
     bar: "from-blue-200 via-blue-300 to-blue-400",
     track: "bg-blue-100/60",
     iconWrap: "bg-blue-50 text-blue-600",
     badge: "bg-blue-50 text-blue-600",
-    caption: "Conhecimentos fundamentais",
-  },
-  default: {
-    percent: 50,
-    bar: "from-blue-300 via-blue-400 to-blue-500",
-    track: "bg-blue-100",
-    iconWrap: "bg-blue-50 text-blue-600",
-    badge: "bg-blue-50 text-blue-600",
-    caption: "",
+    label: { pt: "Básico", en: "Basic" },
+    caption: { pt: "Conhecimentos fundamentais", en: "Foundational knowledge" },
   },
 } as const;
+
+function localizeExperience(exp: Experience<LocalizedText>, language: PortfolioLanguage): Experience {
+  return {
+    ...exp,
+    companyContext: exp.companyContext && localize(exp.companyContext, language),
+    location: exp.location && localize(exp.location, language),
+    bullets: exp.bullets.map((bullet) => localize(bullet, language)),
+    projects: exp.projects?.map(({ name, description, link }) => ({
+      name: localize(name, language),
+      description: localize(description, language),
+      link: link && { ...link, label: localize(link.label, language) },
+    })),
+    stack: localize(exp.stack, language),
+  };
+}
+
+export function getProfile(language: PortfolioLanguage) {
+  return {
+    ...profile,
+    contacts: profile.contacts.map((contact) => ({ ...contact, label: localize(contact.label, language) })),
+    summary: localize(profile.summary, language),
+    education: profile.education.map((entry) => ({
+      ...entry,
+      course: localize(entry.course, language),
+      org: localize(entry.org, language),
+      location: localize(entry.location, language),
+    })),
+    languages: profile.languages.map(({ name, level }) => ({
+      name: localize(name, language),
+      level,
+      levelLabel: localize(languageMeta[level].label, language),
+      caption: localize(languageMeta[level].caption, language),
+    })),
+    techStacks: profile.techStacks.map((stack) => ({
+      ...stack,
+      area: localize(stack.area, language),
+      items: stack.items.map((item) => localize(item, language)),
+    })),
+    experiences: profile.experiences.map((experience) => localizeExperience(experience, language)),
+  };
+}
+
+export type Profile = ReturnType<typeof getProfile>;
