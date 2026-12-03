@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { contactMeta, languageMeta, profile } from "./constants";
-import { TimelineItem, type Experience } from "./components/TimelineItem";
+import { PrintResume } from "./components/PrintResume";
+import { TimelineItem } from "./components/TimelineItem";
 import {
   Languages,
   GraduationCap,
@@ -11,6 +12,7 @@ import {
   BriefcaseBusiness,
   Sparkles,
   Calendar,
+  FileDown,
 } from "lucide-react";
 
 const YEAR_RE = /\b(19|20)\d{2}\b/;
@@ -189,7 +191,7 @@ const StackItem = React.memo(function StackItem({
   return (
     <li className="rounded-2xl border border-zinc-200 bg-white px-4 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-indigo-600">
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-blue-500">
           <Icon className="h-5 w-5" />
         </span>
         <div className="space-y-1">
@@ -201,18 +203,18 @@ const StackItem = React.memo(function StackItem({
   );
 });
 
-// ---------- Main Component ----------
 export default function ResumePage() {
+  return (
+    <>
+      <PortfolioScreen />
+      <PrintResume />
+    </>
+  );
+}
+
+function PortfolioScreen() {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const lineProgress = useRafScrollProgress(timelineRef as React.RefObject<HTMLElement>);
-
-  // Derivations
-  const experiences = useMemo(() => profile?.experiences ?? [], []);
-
-  const sortedExperiences = useMemo(() => {
-    // Copy, compute once; comparator uses fast period parsing
-    return [...experiences].sort((a, b) => extractPeriodRange(b.period).end - extractPeriodRange(a.period).end);
-  }, [experiences]);
 
   const profileInitials = useMemo(() => {
     const name = profile?.name || "";
@@ -232,8 +234,8 @@ export default function ResumePage() {
   }, []);
 
   const experienceSummary = useMemo(() => {
-    const ranges = experiences
-      .map((exp: { period: string }) => extractPeriodRange(exp.period))
+    const ranges = profile.experiences
+      .map((exp: { period?: string }) => extractPeriodRange(exp.period))
       .filter((r: PeriodRange) => r.start > 0);
 
     if (ranges.length === 0) return { label: "", years: 0 };
@@ -248,7 +250,7 @@ export default function ResumePage() {
 
     const formattedYears = totalYears >= 1 ? `${totalYears.toFixed(1)} anos` : `${Math.round(totalYears * 12)} meses`;
     return { label: `≈ ${formattedYears} de experiência · Nível ${proficiency}`, years: totalYears };
-  }, [experiences]);
+  }, []);
 
   // Reveal sections
   const educationReveal = useReveal(0.2);
@@ -260,11 +262,11 @@ export default function ResumePage() {
   const shown = "translate-y-0 opacity-100";
 
   return (
-    <main className="min-h-screen bg-zinc-50 text-zinc-800">
+    <main className="portfolio-screen min-h-screen bg-zinc-50 text-zinc-800">
       <header className="mx-auto max-w-6xl px-6 pt-10 pb-6">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div className="flex items-start gap-5">
-            <div className="relative flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white bg-gradient-to-br from-indigo-100 via-white to-indigo-50 shadow-md ring-4 ring-indigo-100/70">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center">
+          <div className="flex items-start gap-4 sm:gap-5">
+            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white bg-gradient-to-br from-blue-100 via-white to-blue-50 shadow-md ring-4 ring-blue-100/70 sm:h-36 sm:w-36">
               {profile.photo ? (
                 <img
                   src={profile.photo}
@@ -274,17 +276,25 @@ export default function ResumePage() {
                   decoding="async"
                 />
               ) : (
-                <span className="text-xl font-semibold text-indigo-700">{profileInitials}</span>
+                <span className="text-xl font-semibold text-blue-700">{profileInitials}</span>
               )}
             </div>
             <div>
               <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{profile.name || "Nome do Usuário"}</h1>
               <p className="text-lg text-zinc-600 mt-1">{profile.title}</p>
               {experienceSummary.label && <p className="text-sm text-zinc-500 mt-2">{experienceSummary.label}</p>}
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              >
+                <FileDown aria-hidden="true" className="h-4 w-4 shrink-0" />
+                Exportar PDF
+              </button>
             </div>
           </div>
 
-          <nav className="flex w-full flex-col gap-3 md:w-auto" aria-label="Informações de contato">
+          <nav className="grid min-w-0 gap-3 sm:grid-cols-2" aria-label="Informações de contato">
             {profile.contacts?.map((c: {
               id?: string;
               label: string;
@@ -299,17 +309,16 @@ export default function ResumePage() {
                 <a
                   key={key}
                   href={c.href}
-                  className={`group relative flex w-full items-center gap-3 rounded-2xl border bg-white/80 px-5 py-4 shadow-sm transition hover:-translate-y-0.5 ${card}`}
+                  className={`group flex min-w-0 items-center gap-3 rounded-2xl border bg-white/80 px-4 py-3 shadow-sm transition hover:-translate-y-0.5 ${card}`}
                   target={isExternal ? "_blank" : undefined}
                   rel={isExternal ? "noopener noreferrer" : undefined}
                 >
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-xl text-base font-semibold transition ${iconWrap}`}>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${iconWrap}`}>
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="flex flex-col text-left text-sm">
+                  <span className="flex min-w-0 flex-col text-left">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">{c.label}</span>
-                    <span className="text-base font-semibold text-zinc-800 md:text-lg">{c.value}</span>
-                    {isExternal && <span className="mt-1 text-xs text-zinc-500 transition group-hover:text-zinc-600">Abrir em nova aba ↗</span>}
+                    <span className="wrap-anywhere text-sm font-semibold text-zinc-800">{c.value}</span>
                   </span>
                 </a>
               );
@@ -322,7 +331,7 @@ export default function ResumePage() {
         {/* Summary */}
         <section className={`rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm ${revealBase}`}>
           <header className="flex items-center gap-3 pb-5 border-b border-zinc-100">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-indigo-600">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-blue-500">
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
@@ -335,7 +344,7 @@ export default function ResumePage() {
 
         <section className={`rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm ${revealBase}`}>
           <header className="flex items-center gap-3 pb-6 border-b border-zinc-100">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-100 text-indigo-600">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-100 text-blue-500">
               <BriefcaseBusiness className="h-6 w-6" />
             </span>
             <div>
@@ -345,18 +354,18 @@ export default function ResumePage() {
           </header>
 
           <div ref={timelineRef} className="relative mt-6">
-            <span className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-full w-px bg-zinc-200" />
+            <span className="pointer-events-none absolute left-0 top-0 -translate-x-1/2 h-full w-px bg-zinc-200 md:left-1/2" />
             {/* Use transform for cheaper layout updates */}
             <span
-              className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[3px] h-full origin-top rounded-full bg-gradient-to-b from-indigo-500 via-indigo-400 to-indigo-600 transform-gpu transition-transform duration-300 ease-out will-change-transform"
+              className="pointer-events-none absolute left-0 top-0 -translate-x-1/2 w-[3px] h-full origin-top rounded-full bg-gradient-to-b from-blue-500 via-blue-400 to-blue-600 transform-gpu transition-transform duration-300 ease-out will-change-transform md:left-1/2"
               style={{ transform: `scaleY(${progressToScale(lineProgress)})` }}
             />
-            <span className="pointer-events-none absolute left-1/2 -top-3 -translate-x-1/2 -translate-y-full inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+            <span className="pointer-events-none absolute left-1/2 -top-3 -translate-x-1/2 -translate-y-full hidden items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-500 md:inline-flex">
               <Calendar className="h-4 w-4" /> {currentDateLabel}
             </span>
-            <ol className="grid gap-14">
-              {sortedExperiences.map((exp: Experience, i: number) => (
-                <TimelineItem key={`${exp.company}-${exp.period}-${i}`} exp={exp} side={i % 2 === 0 ? "left" : "right"} />
+            <ol className="grid gap-6 md:gap-10">
+              {profile.experiences.map((exp, i) => (
+                <TimelineItem key={exp.company} exp={exp} side={i % 2 === 0 ? "left" : "right"} />
               ))}
             </ol>
           </div>
@@ -368,7 +377,7 @@ export default function ResumePage() {
             className={`rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm ${revealBase} ${educationReveal.visible ? shown : hiddenDown}`}
           >
             <header className="flex items-center gap-3 pb-5 border-b border-zinc-100">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-indigo-600">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-blue-500">
                 <GraduationCap className="h-5 w-5" />
               </span>
               <div>
@@ -388,7 +397,7 @@ export default function ResumePage() {
             className={`rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm ${revealBase} ${languagesReveal.visible ? shown : hiddenDown}`}
           >
             <header className="flex items-center gap-3 pb-5 border-b border-zinc-100">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-indigo-600">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-blue-500">
                 <Languages className="h-5 w-5" />
               </span>
               <div>
@@ -408,7 +417,7 @@ export default function ResumePage() {
             className={`md:col-span-2 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm ${revealBase} ${stackReveal.visible ? shown : hiddenDown}`}
           >
             <header className="flex items-center gap-3 pb-5 border-b border-zinc-100">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-indigo-600">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-blue-500">
                 <Code2 className="h-5 w-5" />
               </span>
               <div>

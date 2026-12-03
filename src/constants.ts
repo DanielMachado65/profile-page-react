@@ -1,8 +1,30 @@
-import { Phone, Mail, Github, Linkedin } from "lucide-react";
+import { Phone, Mail, Github, Linkedin, Instagram } from "lucide-react";
+
+export type ExperienceProject = {
+  name: string;
+  description: string;
+  link?: { label: string; href: string };
+};
+
+export type Experience = {
+  role: string;
+  company: string;
+  companyContext?: string;
+  location?: string;
+  period?: string;
+  bullets: readonly string[];
+  projects?: readonly ExperienceProject[];
+  stack: string;
+};
+
+export function formatPeriod(period: string, separator = " – ") {
+  const parts = period.split(/[–-]/).map((part) => part.trim());
+  return parts[0] === parts.at(-1) ? parts[0] : parts.join(separator);
+}
 
 export const profile = {
   name: "Daniel Machado Pintos",
-  title: "Software Engineer",
+  title: "Tech Lead · Software Engineer",
   photo: "https://github.com/danielmachado65.png",
   contacts: [
     {
@@ -27,7 +49,7 @@ export const profile = {
     },
   ],
   summary:
-    "Programador e empreendedor com experiência em IA (reconhecimento de fala), sistemas de recomendação, criptografia/cripto e engenharia de software full‑stack. Forte atuação com React, Vue.js, Ruby, Elixir, TypeScript e Go, além de arquitetura de microserviços e DevOps (AWS, Docker, Pulumi).",
+    "Tech Lead e engenheiro de software full-stack com experiência em liderança de equipes, aquisição de clientes e experimentação orientada por métricas. Atuação com Ruby, Go, Elixir, TypeScript, Vue.js e React, além de arquitetura de microsserviços, sistemas de recomendação, IA e infraestrutura na AWS.",
   education: [
     {
       course: "Pós-graduação em Agile Software Development",
@@ -56,7 +78,7 @@ export const profile = {
         "Python",
         "Go",
         "JavaScript (Node.js / NestJS)",
-        "typeScript",
+        "TypeScript",
         "GraphQL",
         "gRPC",
         "REST",
@@ -68,7 +90,7 @@ export const profile = {
         "Kafka",
         "Docker",
         "Kubernetes",
-        "Microservices",
+        "Microsserviços",
       ],
     },
     {
@@ -88,6 +110,7 @@ export const profile = {
       area: "DevOps / Cloud",
       items: [
         "AWS",
+        "Amazon SQS / SNS",
         "Google Cloud",
         "Terraform",
         "Pulumi",
@@ -96,8 +119,66 @@ export const profile = {
         "Nginx",
       ],
     },
+    {
+      area: "Observabilidade e experimentação",
+      items: ["Datadog", "Grafana", "PostHog", "Metabase", "Google Tag Manager", "Unleash", "VWO"],
+    },
   ],
+  // Ordem da experiência mais recente para a mais antiga.
   experiences: [
+    {
+      role: "Tech Lead",
+      company: "Clicksign",
+      bullets: [
+        "Liderei um time de cinco pessoas responsável pela aquisição de clientes, alinhando prioridades entre PM, VL e engenharia.",
+        "Acompanhei métricas do funil de aquisição para orientar decisões de produto e avaliar experimentos. Usei Unleash para gerenciar feature flags e VWO para testes A/B.",
+      ],
+      projects: [
+        {
+          name: "CMS de experimentação e recomendação de planos",
+          description:
+            "Liderei a implantação do Strapi para separar a apresentação no front-end da configuração dos experimentos. O CMS permitia controlar componentes por grupo de usuários e gerenciar planos e recomendações de produtos.",
+          link: {
+            label: "Ver seleção de planos",
+            href: "https://app.clicksign.com/app/checkout/accounts/905268/plans",
+          },
+        },
+        {
+          name: "Fast Checkout",
+          description:
+            "Liderei a migração incremental do checkout do monólito para um microsserviço, com mensageria via Amazon SQS e comunicação pela rede interna. Automatizei o fluxo com Cypress e testes de integração com K9.",
+          link: {
+            label: "Ver Fast Checkout",
+            href: "https://app.clicksign.com/app/fast_checkout/email?plan=start_50",
+          },
+        },
+        {
+          name: "Cadastro simplificado",
+          description:
+            "Participei do desenvolvimento de um fluxo simplificado de cadastro e onboarding, testado como experimento de aquisição de clientes.",
+          link: {
+            label: "Ver cadastro",
+            href: "https://app.clicksign.com/signup?self_onboarding=true",
+          },
+        },
+        {
+          name: "Outbox Pattern para validações de segurança",
+          description:
+            "Iniciei a adoção do Outbox Pattern para publicar eventos via Amazon SNS e consultar a Receita Federal de forma assíncrona, sem interromper a jornada do usuário.",
+        },
+        {
+          name: "Júlia, assistente conversacional de IA",
+          description:
+            "Implementei a lógica da assistente de aquisição de produtos, com processamento distribuído por filas, integração com o n8n e registro do processamento no Redis.",
+          link: {
+            label: "Ver assistente Júlia",
+            href: "https://app.clicksign.com/onboarding/ai/chat",
+          },
+        },
+      ],
+      stack:
+        "Ruby, Go, Vue.js, AWS (SQS e SNS), Terraform, Docker, Datadog, PostHog, Google Tag Manager (GTM), Metabase, Grafana, Unleash, VWO, Strapi, Cypress, K9, n8n e Redis.",
+    },
     {
       role: "Senior Developer (Developer + DevOps)",
       company: "Olho no Carro → Gringo → Sem Parar",
@@ -113,7 +194,8 @@ export const profile = {
     },
     {
       role: "Senior Full-Stack Developer + DevOps",
-      company: "Chiligum → VidMob",
+      company: "VidMob",
+      companyContext: "Atuação iniciada na Chiligum, que se tornou subsidiária da VidMob.",
       location: "São Paulo (BR) / Nova York (EUA)",
       period: "2021–2023",
       bullets: [
@@ -169,81 +251,87 @@ export const profile = {
       ],
       stack: "Java, Python.",
     },
-  ],
+  ] satisfies readonly Experience[],
 } as const;
 
 export const contactMeta = {
   Telefone: {
     icon: Phone,
-    card: "border-indigo-100 hover:border-indigo-200 hover:ring-2 hover:ring-indigo-100/70",
+    card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
-      "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 group-hover:text-indigo-700",
+      "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
   "E-mail": {
     icon: Mail,
-    card: "border-indigo-100 hover:border-indigo-200 hover:ring-2 hover:ring-indigo-100/70",
+    card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
-      "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 group-hover:text-indigo-700",
+      "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
   GitHub: {
     icon: Github,
-    card: "border-indigo-100 hover:border-indigo-200 hover:ring-2 hover:ring-indigo-100/70",
+    card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
-      "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 group-hover:text-indigo-700",
+      "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
   LinkedIn: {
     icon: Linkedin,
-    card: "border-indigo-100 hover:border-indigo-200 hover:ring-2 hover:ring-indigo-100/70",
+    card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
-      "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 group-hover:text-indigo-700",
+      "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
+  },
+  Instagram: {
+    icon: Instagram,
+    card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
+    iconWrap:
+      "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
   default: {
     icon: Mail,
-    card: "border-indigo-100 hover:border-indigo-200 hover:ring-2 hover:ring-indigo-100/70",
+    card: "border-blue-100 hover:border-blue-200 hover:ring-2 hover:ring-blue-100/70",
     iconWrap:
-      "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 group-hover:text-indigo-700",
+      "bg-blue-50 text-blue-600 group-hover:bg-blue-100 group-hover:text-blue-700",
   },
 } as const;
 
 export const languageMeta = {
   Nativo: {
     percent: 100,
-    bar: "from-indigo-500 via-indigo-600 to-indigo-700",
-    track: "bg-indigo-100",
-    iconWrap: "bg-indigo-50 text-indigo-600",
-    badge: "bg-indigo-100 text-indigo-700",
+    bar: "from-blue-500 via-blue-600 to-blue-700",
+    track: "bg-blue-100",
+    iconWrap: "bg-blue-50 text-blue-600",
+    badge: "bg-blue-100 text-blue-700",
     caption: "Fluência nativa",
   },
   Avançado: {
     percent: 85,
-    bar: "from-indigo-400 via-indigo-500 to-indigo-600",
-    track: "bg-indigo-100/80",
-    iconWrap: "bg-indigo-50 text-indigo-600",
-    badge: "bg-indigo-50 text-indigo-600",
+    bar: "from-blue-400 via-blue-500 to-blue-600",
+    track: "bg-blue-100/80",
+    iconWrap: "bg-blue-50 text-blue-600",
+    badge: "bg-blue-50 text-blue-600",
     caption: "Comunica com alta proficiência",
   },
   Intermediário: {
     percent: 65,
-    bar: "from-indigo-300 via-indigo-400 to-indigo-500",
-    track: "bg-indigo-100/70",
-    iconWrap: "bg-indigo-50 text-indigo-600",
-    badge: "bg-indigo-50 text-indigo-600",
+    bar: "from-blue-300 via-blue-400 to-blue-500",
+    track: "bg-blue-100/70",
+    iconWrap: "bg-blue-50 text-blue-600",
+    badge: "bg-blue-50 text-blue-600",
     caption: "Boa compreensão com ajustes pontuais",
   },
   Básico: {
     percent: 40,
-    bar: "from-indigo-200 via-indigo-300 to-indigo-400",
-    track: "bg-indigo-100/60",
-    iconWrap: "bg-indigo-50 text-indigo-600",
-    badge: "bg-indigo-50 text-indigo-600",
+    bar: "from-blue-200 via-blue-300 to-blue-400",
+    track: "bg-blue-100/60",
+    iconWrap: "bg-blue-50 text-blue-600",
+    badge: "bg-blue-50 text-blue-600",
     caption: "Conhecimentos fundamentais",
   },
   default: {
     percent: 50,
-    bar: "from-indigo-300 via-indigo-400 to-indigo-500",
-    track: "bg-indigo-100",
-    iconWrap: "bg-indigo-50 text-indigo-600",
-    badge: "bg-indigo-50 text-indigo-600",
+    bar: "from-blue-300 via-blue-400 to-blue-500",
+    track: "bg-blue-100",
+    iconWrap: "bg-blue-50 text-blue-600",
+    badge: "bg-blue-50 text-blue-600",
     caption: "",
   },
 } as const;

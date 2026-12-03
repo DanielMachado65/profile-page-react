@@ -1,16 +1,37 @@
-export function Details({ open, bullets, stack, align = "left" }: { open: boolean; bullets: ReadonlyArray<string>; stack?: string; align?: "left" | "right" }) {
+import type { Experience } from "../constants";
+
+export function Details({ exp }: { exp: Experience }) {
     return (
-        <div
-            className={`overflow-hidden transition-[max-height,opacity,transform] duration-300 ${open ? "max-h-[600px] opacity-100 translate-y-0" : "max-h-0 opacity-0 -translate-y-1"}`}
-        >
-            <ul className={`mt-3 ${align === "right" ? "md:ml-0 md:mr-5" : "ml-5"} list-disc space-y-2`}>
-                {bullets.map((b: string, i: number) => (
-                    <li key={i}>{b}</li>
-                ))}
-            </ul>
-            {stack && (
-                <p className="mt-3 text-sm text-zinc-600"><span className="font-medium">Stack/Infra:</span> {stack}</p>
+        <div className="mt-4 space-y-4 text-sm leading-relaxed text-zinc-700">
+            {exp.bullets.length > 1 && (
+                <ul className="ml-5 list-disc space-y-2">
+                    {exp.bullets.slice(1).map((bullet) => <li key={bullet}>{bullet}</li>)}
+                </ul>
             )}
+            {exp.projects && (
+                <section>
+                    <h4 className="font-semibold text-zinc-900">Projetos</h4>
+                    <ul className="mt-2 space-y-3">
+                        {exp.projects.map(({ name, description, link }) => (
+                            <li key={name} className="rounded-xl border border-zinc-100 bg-zinc-50 p-3">
+                                <h5 className="font-semibold text-zinc-900">{name}</h5>
+                                <p className="mt-1">{description}</p>
+                                {link && (
+                                    <a
+                                        href={link.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-2 inline-block font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                                    >
+                                        {link.label}
+                                    </a>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+            <p><span className="font-semibold text-zinc-900">Tecnologias</span> · {exp.stack}</p>
         </div>
     );
 }
