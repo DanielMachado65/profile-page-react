@@ -1,5 +1,9 @@
 import { Phone, Mail, Github, Linkedin, Instagram } from "lucide-react";
-import { localize, type LocalizedText, type PortfolioLanguage } from "./portfolioCopy";
+import {
+  localize,
+  type LocalizedText,
+  type PortfolioLanguage,
+} from "./portfolioCopy";
 
 type ExperienceProject<Text> = {
   name: Text;
@@ -24,7 +28,10 @@ export function formatPeriod(period: string, separator = " – ") {
 }
 
 const curitiba = { pt: "Curitiba (Brasil)", en: "Curitiba (Brazil)" };
-const university = { pt: "UFPR — Universidade Federal do Paraná", en: "UFPR — Federal University of Paraná" };
+const university = {
+  pt: "UFPR — Universidade Federal do Paraná",
+  en: "UFPR — Federal University of Paraná",
+};
 const educationLocation = { pt: "Curitiba, Brasil", en: "Curitiba, Brazil" };
 
 const profile = {
@@ -64,13 +71,19 @@ const profile = {
   },
   education: [
     {
-      course: { pt: "Pós-graduação em Agile Software Development", en: "Postgraduate Program in Agile Software Development" },
+      course: {
+        pt: "Pós-graduação em Agile Software Development",
+        en: "Postgraduate Program in Agile Software Development",
+      },
       org: university,
       location: educationLocation,
       period: "2024–2025",
     },
     {
-      course: { pt: "B.Sc. em Systems Analysis", en: "B.Sc. in Systems Analysis" },
+      course: {
+        pt: "B.Sc. em Systems Analysis",
+        en: "B.Sc. in Systems Analysis",
+      },
       org: university,
       location: educationLocation,
       period: "2017–2020",
@@ -136,8 +149,19 @@ const profile = {
     },
     {
       id: "observability",
-      area: { pt: "Observabilidade e experimentação", en: "Observability and Experimentation" },
-      items: ["Datadog", "Grafana", "PostHog", "Metabase", "Google Tag Manager", "Unleash", "VWO"],
+      area: {
+        pt: "Observabilidade e experimentação",
+        en: "Observability and Experimentation",
+      },
+      items: [
+        "Datadog",
+        "Grafana",
+        "PostHog",
+        "Metabase",
+        "Google Tag Manager",
+        "Unleash",
+        "VWO",
+      ],
     },
   ],
   // Ordem da experiência mais recente para a mais antiga.
@@ -147,8 +171,8 @@ const profile = {
       company: "Clicksign",
       bullets: [
         {
-          pt: "Liderei um time de 5 pessoas na aquisição de clientes, alinhando prioridades de produto e engenharia com PM e VL.",
-          en: "Led a 5-person customer acquisition team, aligning product and engineering priorities with the product manager (PM) and VL.",
+          pt: "Liderei a equipe de aquisição e ativação de clientes e, após a divisão em duas equipes, segui como Tech Lead de uma delas. Alinhei prioridades de produto e engenharia com PM e VL.",
+          en: "Led the customer acquisition team and, after it split in two, continued as tech lead for one of the resulting teams. Aligned product and engineering priorities with the product manager (PM) and VL.",
         },
         {
           pt: "Usei métricas do funil de aquisição para orientar decisões de produto e avaliar testes A/B no VWO, com feature flags gerenciadas no Unleash.",
@@ -157,7 +181,10 @@ const profile = {
       ],
       projects: [
         {
-          name: { pt: "CMS de experimentação e recomendação de planos", en: "CMS for experimentation and plan recommendations" },
+          name: {
+            pt: "CMS de experimentação e recomendação de planos",
+            en: "CMS for experimentation and plan recommendations",
+          },
           description: {
             pt: "Liderei a implantação do CMS Strapi, desacoplando a configuração dos experimentos do front-end e habilitando testes por grupo de usuários e gestão de recomendações de planos.",
             en: "Led the Strapi CMS rollout, decoupling experiment configuration from the front end and enabling tests by user cohort and management of plan recommendations.",
@@ -190,20 +217,29 @@ const profile = {
           },
         },
         {
-          name: { pt: "Outbox Pattern para validações de segurança", en: "Outbox pattern for security checks" },
+          name: {
+            pt: "Outbox Pattern para validações de segurança",
+            en: "Outbox pattern for security checks",
+          },
           description: {
             pt: "Iniciei a adoção do Outbox Pattern com Amazon SNS para executar validações de segurança na Receita Federal de forma assíncrona, sem bloquear o fluxo do usuário.",
             en: "Initiated adoption of the outbox pattern with Amazon SNS so security checks with Brazil’s Federal Revenue Service could run in the background while users continued through the flow.",
           },
         },
         {
-          name: { pt: "Júlia, assistente conversacional de IA", en: "Júlia, conversational AI assistant" },
+          name: {
+            pt: "Júlia, assistente conversacional de IA",
+            en: "Júlia, conversational AI assistant",
+          },
           description: {
             pt: "Implementei a lógica da Júlia, assistente de IA para aquisição de produtos, com processamento distribuído por filas, integração com n8n e registro de processamento no Redis.",
             en: "Implemented the logic for Júlia, a conversational AI assistant that helps customers purchase products, using distributed queues, n8n integration, and processing records stored in Redis.",
           },
           link: {
-            label: { pt: "Ver assistente Júlia", en: "View the Júlia assistant" },
+            label: {
+              pt: "Ver assistente Júlia",
+              en: "View the Júlia assistant",
+            },
             href: "https://app.clicksign.com/onboarding/ai/chat",
           },
         },
@@ -238,8 +274,14 @@ const profile = {
     {
       role: "Senior Full-Stack Developer + DevOps",
       company: "VidMob",
-      companyContext: { pt: "Atuação iniciada na Chiligum, que se tornou subsidiária da VidMob.", en: "Started at Chiligum, which later became a VidMob subsidiary." },
-      location: { pt: "São Paulo (BR) / Nova York (EUA)", en: "São Paulo (Brazil) / New York (US)" },
+      companyContext: {
+        pt: "Atuação iniciada na Chiligum, que se tornou subsidiária da VidMob.",
+        en: "Started at Chiligum, which later became a VidMob subsidiary.",
+      },
+      location: {
+        pt: "São Paulo (BR) / Nova York (EUA)",
+        en: "São Paulo (Brazil) / New York (US)",
+      },
       period: "2021–2023",
       bullets: [
         {
@@ -386,7 +428,10 @@ export const languageMeta = {
     iconWrap: "bg-blue-50 text-blue-600",
     badge: "bg-blue-50 text-blue-600",
     label: { pt: "Avançado", en: "Advanced" },
-    caption: { pt: "Comunica com alta proficiência", en: "High proficiency in communication" },
+    caption: {
+      pt: "Comunica com alta proficiência",
+      en: "High proficiency in communication",
+    },
   },
   intermediate: {
     percent: 65,
@@ -395,7 +440,10 @@ export const languageMeta = {
     iconWrap: "bg-blue-50 text-blue-600",
     badge: "bg-blue-50 text-blue-600",
     label: { pt: "Intermediário", en: "Intermediate" },
-    caption: { pt: "Boa compreensão com ajustes pontuais", en: "Good comprehension with occasional clarification" },
+    caption: {
+      pt: "Boa compreensão com ajustes pontuais",
+      en: "Good comprehension with occasional clarification",
+    },
   },
   basic: {
     percent: 40,
@@ -408,10 +456,14 @@ export const languageMeta = {
   },
 } as const;
 
-function localizeExperience(exp: Experience<LocalizedText>, language: PortfolioLanguage): Experience {
+function localizeExperience(
+  exp: Experience<LocalizedText>,
+  language: PortfolioLanguage,
+): Experience {
   return {
     ...exp,
-    companyContext: exp.companyContext && localize(exp.companyContext, language),
+    companyContext:
+      exp.companyContext && localize(exp.companyContext, language),
     location: exp.location && localize(exp.location, language),
     bullets: exp.bullets.map((bullet) => localize(bullet, language)),
     projects: exp.projects?.map(({ name, description, link }) => ({
@@ -426,7 +478,10 @@ function localizeExperience(exp: Experience<LocalizedText>, language: PortfolioL
 export function getProfile(language: PortfolioLanguage) {
   return {
     ...profile,
-    contacts: profile.contacts.map((contact) => ({ ...contact, label: localize(contact.label, language) })),
+    contacts: profile.contacts.map((contact) => ({
+      ...contact,
+      label: localize(contact.label, language),
+    })),
     summary: localize(profile.summary, language),
     education: profile.education.map((entry) => ({
       ...entry,
@@ -445,7 +500,9 @@ export function getProfile(language: PortfolioLanguage) {
       area: localize(stack.area, language),
       items: stack.items.map((item) => localize(item, language)),
     })),
-    experiences: profile.experiences.map((experience) => localizeExperience(experience, language)),
+    experiences: profile.experiences.map((experience) =>
+      localizeExperience(experience, language),
+    ),
   };
 }
 
