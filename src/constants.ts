@@ -32,7 +32,10 @@ const university = {
   pt: "UFPR — Universidade Federal do Paraná",
   en: "UFPR — Federal University of Paraná",
 };
-const educationLocation = { pt: "Curitiba, Brasil", en: "Curitiba, Brazil" };
+const educationLocation = {
+  curitiba: { pt: "Curitiba, Brasil", en: "Curitiba, Brazil" },
+  saoPaulo: { pt: "Estado de São Paulo, Brasil", en: "São Paulo State, Brazil" },
+};
 
 const profile = {
   name: "Daniel Machado Pintos",
@@ -79,6 +82,7 @@ const profile = {
         pt: "USP/Esalq — Universidade de São Paulo",
         en: "USP/Esalq — University of São Paulo",
       },
+      location: educationLocation.saoPaulo,
       period: { pt: "Em andamento", en: "In progress" },
     },
     {
@@ -87,7 +91,7 @@ const profile = {
         en: "Postgraduate Program in Agile Software Development",
       },
       org: university,
-      location: educationLocation,
+      location: educationLocation.curitiba,
       period: "2024–2025",
     },
     {
@@ -96,7 +100,7 @@ const profile = {
         en: "B.Sc. in Systems Analysis",
       },
       org: university,
-      location: educationLocation,
+      location: educationLocation.curitiba,
       period: "2017–2020",
     },
   ],
