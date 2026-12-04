@@ -1,6 +1,14 @@
 export const portfolioLocales = {
-  pt: { label: "Português", tag: "pt-BR" },
-  en: { label: "English", tag: "en-US" },
+  pt: {
+    label: "Português",
+    tag: "pt-BR",
+    coverLetterFile: "Carta-de-Apresentacao-Daniel-Machado-Pintos-PT-BR.pdf",
+  },
+  en: {
+    label: "English",
+    tag: "en-US",
+    coverLetterFile: "Daniel-Machado-Pintos-Cover-Letter-EN.pdf",
+  },
 } as const;
 
 export type PortfolioLanguage = keyof typeof portfolioLocales;
@@ -17,6 +25,7 @@ export type PortfolioCopy = {
   photoAlt: (name: string) => string;
   languagePicker: string;
   exportPdf: string;
+  downloadCoverLetter: string;
   contactDetails: string;
   experienceDuration: (duration: string, level: string) => string;
   seniority: Record<"junior" | "mid" | "senior" | "specialist", string>;
@@ -40,7 +49,8 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     pageTitle: (name) => `Perfil de ${name}`,
     photoAlt: (name) => `Foto de ${name}`,
     languagePicker: "Idioma do portfólio",
-    exportPdf: "Exportar PDF",
+    exportPdf: "Exportar currículo",
+    downloadCoverLetter: "Baixar carta de apresentação",
     contactDetails: "Informações de contato",
     experienceDuration: (duration, level) => `≈ ${duration} de experiência · Nível ${level}`,
     seniority: { junior: "Júnior", mid: "Pleno", senior: "Sênior", specialist: "Especialista" },
@@ -62,7 +72,8 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     pageTitle: (name) => `${name} | Portfolio`,
     photoAlt: (name) => `Photo of ${name}`,
     languagePicker: "Portfolio language",
-    exportPdf: "Export PDF",
+    exportPdf: "Export resume",
+    downloadCoverLetter: "Download cover letter",
     contactDetails: "Contact information",
     experienceDuration: (duration, level) => `≈ ${duration} of experience · ${level}`,
     seniority: { junior: "Junior", mid: "Mid-level", senior: "Senior", specialist: "Specialist" },

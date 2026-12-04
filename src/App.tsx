@@ -14,6 +14,7 @@ import {
   Sparkles,
   Calendar,
   FileDown,
+  Download,
 } from "lucide-react";
 
 const YEAR_RE = /\b(19|20)\d{2}\b/;
@@ -257,7 +258,7 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
 }) {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const lineProgress = useRafScrollProgress(timelineRef as React.RefObject<HTMLElement>);
-  const locale = portfolioLocales[language].tag;
+  const { tag: locale, coverLetterFile } = portfolioLocales[language];
 
   const profileInitials = useMemo(() => {
     return profile.name
@@ -330,32 +331,44 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
           </div>
         </div>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center">
-          <div className="flex items-start gap-4 sm:gap-5">
-            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white bg-gradient-to-br from-blue-100 via-white to-blue-50 shadow-md ring-4 ring-blue-100/70 sm:h-36 sm:w-36">
-              {profile.photo ? (
-                <img
-                  src={profile.photo}
-                  alt={copy.photoAlt(profile.name)}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <span className="text-xl font-semibold text-blue-700">{profileInitials}</span>
-              )}
+          <div>
+            <div className="flex items-start gap-4 sm:gap-5">
+              <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white bg-gradient-to-br from-blue-100 via-white to-blue-50 shadow-md ring-4 ring-blue-100/70 sm:h-36 sm:w-36">
+                {profile.photo ? (
+                  <img
+                    src={profile.photo}
+                    alt={copy.photoAlt(profile.name)}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span className="text-xl font-semibold text-blue-700">{profileInitials}</span>
+                )}
+              </div>
+              <div>
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{profile.name}</h1>
+                <p className="text-lg text-zinc-600 mt-1">{profile.title}</p>
+                {experienceSummary && <p className="text-sm text-zinc-500 mt-2">{experienceSummary}</p>}
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{profile.name}</h1>
-              <p className="text-lg text-zinc-600 mt-1">{profile.title}</p>
-              {experienceSummary && <p className="text-sm text-zinc-500 mt-2">{experienceSummary}</p>}
+            <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               >
                 <FileDown aria-hidden="true" className="h-4 w-4 shrink-0" />
                 {copy.exportPdf}
               </button>
+              <a
+                href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/downloads/${coverLetterFile}`}
+                download={coverLetterFile}
+                className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              >
+                <Download aria-hidden="true" className="h-4 w-4 shrink-0" />
+                {copy.downloadCoverLetter}
+              </a>
             </div>
           </div>
 
@@ -363,6 +376,7 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
             {profile.contacts.map((c) => {
               const { icon: Icon, card, iconWrap } = contactMeta[c.id];
               const isExternal = c.href.startsWith("http");
+              const [githubDomain, githubHandle] = c.id === "github" ? c.value.split("/") : [];
               return (
                 <a
                   key={c.id}
@@ -376,7 +390,14 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
                   </span>
                   <span className="flex min-w-0 flex-col text-left">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">{c.label}</span>
-                    <span className="wrap-anywhere text-sm font-semibold text-zinc-800">{c.value}</span>
+                    <span className="wrap-anywhere text-sm font-semibold text-zinc-800">
+                      {githubHandle ? (
+                        <>
+                          {githubDomain}/<wbr />
+                          <span className="whitespace-nowrap">{githubHandle}</span>
+                        </>
+                      ) : c.value}
+                    </span>
                   </span>
                 </a>
               );
