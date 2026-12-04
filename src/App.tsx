@@ -135,7 +135,7 @@ function useRafScrollProgress(targetRef: React.RefObject<HTMLElement>) {
 const EducationItem = React.memo(function EducationItem({
   e,
 }: {
-  e: { course: string; period: string; org: string; location: string };
+  e: Profile["education"][number];
 }) {
   return (
     <li
@@ -146,11 +146,13 @@ const EducationItem = React.memo(function EducationItem({
         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{e.period}</p>
         <p className="text-sm text-zinc-600">{e.org}</p>
       </div>
-      <div className="mt-4 flex justify-end">
-        <span className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-medium text-zinc-600">
-          <MapPin className="h-4 w-4" /> {e.location}
-        </span>
-      </div>
+      {e.location && (
+        <div className="mt-4 flex justify-end">
+          <span className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-medium text-zinc-600">
+            <MapPin className="h-4 w-4" /> {e.location}
+          </span>
+        </div>
+      )}
     </li>
   );
 });
@@ -206,6 +208,23 @@ const StackItem = React.memo(function StackItem({
 });
 
 const languageStorageKey = "portfolio-language";
+const downloadBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/downloads`;
+
+function DocumentDownload({ filename, children }: {
+  filename: string;
+  children: string;
+}) {
+  return (
+    <a
+      href={`${downloadBase}/${filename}`}
+      download={filename}
+      className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+    >
+      <Download aria-hidden="true" className="h-4 w-4 shrink-0" />
+      {children}
+    </a>
+  );
+}
 
 function getInitialLanguage(): PortfolioLanguage {
   const requested = new URLSearchParams(window.location.search).get("lang");
@@ -258,7 +277,7 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
 }) {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const lineProgress = useRafScrollProgress(timelineRef as React.RefObject<HTMLElement>);
-  const { tag: locale, coverLetterFile } = portfolioLocales[language];
+  const { tag: locale, resumeDocxFile, coverLetterPdfFile, coverLetterDocxFile } = portfolioLocales[language];
 
   const profileInitials = useMemo(() => {
     return profile.name
@@ -352,23 +371,26 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
                 {experienceSummary && <p className="text-sm text-zinc-500 mt-2">{experienceSummary}</p>}
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
-                <FileDown aria-hidden="true" className="h-4 w-4 shrink-0" />
-                {copy.exportPdf}
-              </button>
-              <a
-                href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/downloads/${coverLetterFile}`}
-                download={coverLetterFile}
-                className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
-                <Download aria-hidden="true" className="h-4 w-4 shrink-0" />
-                {copy.downloadCoverLetter}
-              </a>
+            <div className="mt-4 grid gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                >
+                  <FileDown aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  {copy.exportPdf}
+                </button>
+                <DocumentDownload filename={resumeDocxFile}>
+                  {copy.downloadResumeDocx}
+                </DocumentDownload>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <DocumentDownload filename={coverLetterPdfFile}>{copy.downloadCoverLetter}</DocumentDownload>
+                <DocumentDownload filename={coverLetterDocxFile}>
+                  {copy.downloadCoverLetterDocx}
+                </DocumentDownload>
+              </div>
             </div>
           </div>
 

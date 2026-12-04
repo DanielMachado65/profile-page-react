@@ -72,6 +72,17 @@ const profile = {
   education: [
     {
       course: {
+        pt: "MBA em Gestão de Negócios",
+        en: "MBA in Business Management",
+      },
+      org: {
+        pt: "USP/Esalq — Universidade de São Paulo",
+        en: "USP/Esalq — University of São Paulo",
+      },
+      period: { pt: "Em andamento", en: "In progress" },
+    },
+    {
+      course: {
         pt: "Pós-graduação em Agile Software Development",
         en: "Postgraduate Program in Agile Software Development",
       },
@@ -487,7 +498,8 @@ export function getProfile(language: PortfolioLanguage) {
       ...entry,
       course: localize(entry.course, language),
       org: localize(entry.org, language),
-      location: localize(entry.location, language),
+      location: "location" in entry ? localize(entry.location, language) : undefined,
+      period: localize(entry.period, language),
     })),
     languages: profile.languages.map(({ name, level }) => ({
       name: localize(name, language),

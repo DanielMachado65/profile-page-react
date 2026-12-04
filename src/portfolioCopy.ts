@@ -2,12 +2,16 @@ export const portfolioLocales = {
   pt: {
     label: "Português",
     tag: "pt-BR",
-    coverLetterFile: "Carta-de-Apresentacao-Daniel-Machado-Pintos-PT-BR.pdf",
+    resumeDocxFile: "Curriculo-Daniel-Machado-Pintos-PT-BR.docx",
+    coverLetterPdfFile: "Carta-de-Apresentacao-Daniel-Machado-Pintos-PT-BR.pdf",
+    coverLetterDocxFile: "Carta-de-Apresentacao-Daniel-Machado-Pintos-PT-BR.docx",
   },
   en: {
     label: "English",
     tag: "en-US",
-    coverLetterFile: "Daniel-Machado-Pintos-Cover-Letter-EN.pdf",
+    resumeDocxFile: "Daniel-Machado-Pintos-Resume-EN.docx",
+    coverLetterPdfFile: "Daniel-Machado-Pintos-Cover-Letter-EN.pdf",
+    coverLetterDocxFile: "Daniel-Machado-Pintos-Cover-Letter-EN.docx",
   },
 } as const;
 
@@ -26,6 +30,8 @@ export type PortfolioCopy = {
   languagePicker: string;
   exportPdf: string;
   downloadCoverLetter: string;
+  downloadResumeDocx: string;
+  downloadCoverLetterDocx: string;
   contactDetails: string;
   experienceDuration: (duration: string, level: string) => string;
   seniority: Record<"junior" | "mid" | "senior" | "specialist", string>;
@@ -51,6 +57,8 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     languagePicker: "Idioma do portfólio",
     exportPdf: "Exportar currículo",
     downloadCoverLetter: "Baixar carta de apresentação",
+    downloadResumeDocx: "Currículo em Word",
+    downloadCoverLetterDocx: "Carta em Word",
     contactDetails: "Informações de contato",
     experienceDuration: (duration, level) => `≈ ${duration} de experiência · Nível ${level}`,
     seniority: { junior: "Júnior", mid: "Pleno", senior: "Sênior", specialist: "Especialista" },
@@ -74,6 +82,8 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     languagePicker: "Portfolio language",
     exportPdf: "Export resume",
     downloadCoverLetter: "Download cover letter",
+    downloadResumeDocx: "Resume in Word",
+    downloadCoverLetterDocx: "Cover letter in Word",
     contactDetails: "Contact information",
     experienceDuration: (duration, level) => `≈ ${duration} of experience · ${level}`,
     seniority: { junior: "Junior", mid: "Mid-level", senior: "Senior", specialist: "Specialist" },
