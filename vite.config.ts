@@ -6,4 +6,9 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   base: "/profile-page-react",
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      input: ["index.html", "cover-letter/index.html"],
+    },
+  },
 });

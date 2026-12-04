@@ -27,6 +27,31 @@ export function formatPeriod(period: string, separator = " – ") {
   return parts[0] === parts.at(-1) ? parts[0] : parts.join(separator);
 }
 
+const yearPattern = /\b(19|20)\d{2}\b/;
+
+function parseYearStart(value?: string) {
+  const match = value?.match(yearPattern);
+  return match ? Date.UTC(Number(match[0]), 0, 1) : 0;
+}
+
+export function extractPeriodRange(period?: string) {
+  const segments = period?.split(/[–-]/).map((part) => part.trim()).filter(Boolean);
+
+  return {
+    start: parseYearStart(segments?.[0]),
+    end: parseYearStart(segments?.at(-1)),
+  };
+}
+
+export function getApproximateTenureYears(period?: string) {
+  if (!period || !/^\s*\d{4}\s*[–-]\s*\d{4}\s*$/.test(period)) return undefined;
+
+  const { start, end } = extractPeriodRange(period);
+  if (!start || !end || end < start) return undefined;
+
+  return new Date(end).getUTCFullYear() - new Date(start).getUTCFullYear();
+}
+
 const curitiba = { pt: "Curitiba (Brasil)", en: "Curitiba (Brazil)" };
 const university = {
   pt: "UFPR — Universidade Federal do Paraná",

@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { contactMeta, getProfile, languageMeta, type Profile } from "./constants";
+import { contactMeta, extractPeriodRange, getProfile, languageMeta, type Profile } from "./constants";
 import { portfolioCopy, portfolioLocales, type PortfolioCopy, type PortfolioLanguage } from "./portfolioCopy";
+import { usePortfolioLanguage } from "./portfolioLanguage";
+import { DocumentDownloads } from "./components/DocumentDownloads";
+import { LanguagePicker } from "./components/LanguagePicker";
 import { PrintResume } from "./components/PrintResume";
 import { TimelineItem } from "./components/TimelineItem";
 import {
@@ -13,41 +16,9 @@ import {
   BriefcaseBusiness,
   Sparkles,
   Calendar,
-  FileDown,
-  Download,
 } from "lucide-react";
 
-const YEAR_RE = /\b(19|20)\d{2}\b/;
 const MS_YEAR = 1000 * 60 * 60 * 24 * 365.25;
-
-function parseYearFast(value: string): number {
-  const match = String(value).match(YEAR_RE);
-  if (!match) return 0;
-  const year = Number(match[0]);
-  if (!Number.isFinite(year)) return 0;
-  // Construct a UTC date to avoid TZ drift
-  return Date.UTC(year, 0, 1);
-}
-
-export type PeriodRange = { start: number; end: number };
-// eslint-disable-next-line react-refresh/only-export-components
-export function extractPeriodRange(period?: string): PeriodRange {
-  if (!period) return { start: 0, end: 0 };
-  const segments = period
-    .split(/[–-]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  if (segments.length === 0) return { start: 0, end: 0 };
-
-  if (segments.length === 1) {
-    const year = parseYearFast(segments[0]);
-    return { start: year, end: year };
-  }
-
-  const start = parseYearFast(segments[0]);
-  const end = parseYearFast(segments[segments.length - 1]);
-  return { start, end };
-}
 
 // Static map of stack icons
 const stackIconMap = {
@@ -207,59 +178,14 @@ const StackItem = React.memo(function StackItem({
   );
 });
 
-const languageStorageKey = "portfolio-language";
-const downloadBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/downloads`;
-
-function DocumentDownload({ filename, children }: {
-  filename: string;
-  children: string;
-}) {
-  return (
-    <a
-      href={`${downloadBase}/${filename}`}
-      download={filename}
-      className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-    >
-      <Download aria-hidden="true" className="h-4 w-4 shrink-0" />
-      {children}
-    </a>
-  );
-}
-
-function getInitialLanguage(): PortfolioLanguage {
-  const requested = new URLSearchParams(window.location.search).get("lang");
-  if (requested === "pt" || requested === "en") return requested;
-
-  try {
-    return window.localStorage.getItem(languageStorageKey) === "en" ? "en" : "pt";
-  } catch {
-    return "pt";
-  }
-}
-
 export default function ResumePage() {
-  const [language, setLanguage] = useState(getInitialLanguage);
+  const { language, changeLanguage } = usePortfolioLanguage();
   const profile = useMemo(() => getProfile(language), [language]);
   const copy = portfolioCopy[language];
-  const locale = portfolioLocales[language].tag;
 
   useEffect(() => {
-    document.documentElement.lang = locale;
     document.title = copy.pageTitle(profile.name);
-  }, [locale, copy, profile.name]);
-
-  function changeLanguage(next: PortfolioLanguage) {
-    setLanguage(next);
-    const url = new URL(window.location.href);
-    url.searchParams.set("lang", next);
-    window.history.replaceState(window.history.state, "", url);
-
-    try {
-      window.localStorage.setItem(languageStorageKey, next);
-    } catch {
-      // The current URL keeps the selection when storage is unavailable.
-    }
-  }
+  }, [copy, profile.name]);
 
   return (
     <>
@@ -277,7 +203,7 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
 }) {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const lineProgress = useRafScrollProgress(timelineRef as React.RefObject<HTMLElement>);
-  const { tag: locale, resumeDocxFile, coverLetterPdfFile, coverLetterDocxFile } = portfolioLocales[language];
+  const locale = portfolioLocales[language].tag;
 
   const profileInitials = useMemo(() => {
     return profile.name
@@ -334,20 +260,7 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
     <main className="portfolio-screen min-h-screen bg-zinc-50 text-zinc-800">
       <header className="mx-auto max-w-6xl px-6 pt-6 pb-6">
         <div className="mb-5 flex justify-end">
-          <div role="group" aria-label={copy.languagePicker} className="inline-flex gap-1 rounded-full border border-zinc-200 bg-white p-1 shadow-sm">
-            {(["pt", "en"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                lang={portfolioLocales[option].tag}
-                aria-pressed={language === option}
-                onClick={() => onLanguageChange(option)}
-                className="rounded-full px-3.5 py-1.5 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 aria-pressed:bg-blue-50 aria-pressed:text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-700"
-              >
-                {portfolioLocales[option].label}
-              </button>
-            ))}
-          </div>
+          <LanguagePicker language={language} onLanguageChange={onLanguageChange} />
         </div>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center">
           <div>
@@ -371,27 +284,7 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
                 {experienceSummary && <p className="text-sm text-zinc-500 mt-2">{experienceSummary}</p>}
               </div>
             </div>
-            <div className="mt-4 grid gap-2">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-                >
-                  <FileDown aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  {copy.exportPdf}
-                </button>
-                <DocumentDownload filename={resumeDocxFile}>
-                  {copy.downloadResumeDocx}
-                </DocumentDownload>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <DocumentDownload filename={coverLetterPdfFile}>{copy.downloadCoverLetter}</DocumentDownload>
-                <DocumentDownload filename={coverLetterDocxFile}>
-                  {copy.downloadCoverLetterDocx}
-                </DocumentDownload>
-              </div>
-            </div>
+            <DocumentDownloads language={language} />
           </div>
 
           <nav className="grid min-w-0 gap-3 sm:grid-cols-2" aria-label={copy.contactDetails}>

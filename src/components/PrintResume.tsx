@@ -1,6 +1,6 @@
 import { formatPeriod, type Experience, type Profile } from "../constants";
 import type { PortfolioCopy, PortfolioLanguage } from "../portfolioCopy";
-import "./PrintResume.css";
+import { PrintIdentity } from "./PrintIdentity";
 
 function PrintExperience({ exp }: { exp: Experience }) {
   return (
@@ -25,24 +25,9 @@ export function PrintResume({ profile, copy, language }: {
   copy: PortfolioCopy;
   language: PortfolioLanguage;
 }) {
-  const portfolioUrl = new URL(profile.portfolioUrl);
-  portfolioUrl.searchParams.set("lang", language);
-  const directContacts = profile.contacts.filter(({ id }) => id === "phone" || id === "email");
-  const publicProfiles = profile.contacts.filter(({ href }) => href.startsWith("https://"));
-
   return (
     <article className="resume-print">
-      <div className="resume-identity">
-        <h1>{profile.name}</h1>
-        <p className="resume-title">{profile.title}</p>
-        <address>
-          <p>{directContacts.map(({ href, value }) => <a key={href} href={href}>{value}</a>)}</p>
-          <p>
-            {publicProfiles.map(({ href, value }) => <a key={href} href={href}>{value}</a>)}
-            <a href={portfolioUrl.href}>{copy.portfolioLink}</a>
-          </p>
-        </address>
-      </div>
+      <PrintIdentity profile={profile} portfolioLabel={copy.portfolioLink} language={language} />
 
       <section>
         <h2>{copy.summary.title}</h2>

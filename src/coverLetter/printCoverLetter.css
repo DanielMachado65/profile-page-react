@@ -1,0 +1,27 @@
+@media print {
+  .cover-letter-print .resume-identity {
+    padding-bottom: 4mm;
+    border-bottom: 0.25mm solid var(--resume-rule);
+  }
+
+  .cover-letter-print section {
+    margin-top: 6mm;
+  }
+
+  .cover-letter-print h2 {
+    margin-bottom: 5mm;
+    padding: 0;
+    border: 0;
+    font-size: 14pt;
+  }
+
+  .cover-letter-print section p {
+    margin-bottom: 4mm;
+    font-size: 11.5pt;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    orphans: 2;
+    widows: 2;
+  }
+}

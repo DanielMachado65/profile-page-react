@@ -28,12 +28,15 @@ export type PortfolioCopy = {
   pageTitle: (name: string) => string;
   photoAlt: (name: string) => string;
   languagePicker: string;
+  downloadDocuments: string;
+  resume: string;
   exportPdf: string;
-  downloadCoverLetter: string;
+  coverLetter: string;
   downloadResumeDocx: string;
   downloadCoverLetterDocx: string;
   contactDetails: string;
   experienceDuration: (duration: string, level: string) => string;
+  experienceTenure: (years: number) => string;
   seniority: Record<"junior" | "mid" | "senior" | "specialist", string>;
   summary: SectionCopy;
   experience: SectionCopy;
@@ -55,12 +58,15 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     pageTitle: (name) => `Perfil de ${name}`,
     photoAlt: (name) => `Foto de ${name}`,
     languagePicker: "Idioma do portfólio",
+    downloadDocuments: "Baixar documentos",
+    resume: "Currículo",
     exportPdf: "Exportar currículo",
-    downloadCoverLetter: "Baixar carta de apresentação",
+    coverLetter: "Carta de apresentação",
     downloadResumeDocx: "Currículo em Word",
     downloadCoverLetterDocx: "Carta em Word",
     contactDetails: "Informações de contato",
     experienceDuration: (duration, level) => `≈ ${duration} de experiência · Nível ${level}`,
+    experienceTenure: (years) => years === 0 ? "Menos de 1 ano" : `≈ ${years} ${years === 1 ? "ano" : "anos"}`,
     seniority: { junior: "Júnior", mid: "Pleno", senior: "Sênior", specialist: "Especialista" },
     summary: { title: "Resumo", subtitle: "Perfil profissional e áreas de atuação" },
     experience: { title: "Experiência profissional", subtitle: "Projetos recentes, impacto e tecnologias chave" },
@@ -80,12 +86,15 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     pageTitle: (name) => `${name} | Portfolio`,
     photoAlt: (name) => `Photo of ${name}`,
     languagePicker: "Portfolio language",
+    downloadDocuments: "Download documents",
+    resume: "Resume",
     exportPdf: "Export resume",
-    downloadCoverLetter: "Download cover letter",
+    coverLetter: "Cover letter",
     downloadResumeDocx: "Resume in Word",
     downloadCoverLetterDocx: "Cover letter in Word",
     contactDetails: "Contact information",
     experienceDuration: (duration, level) => `≈ ${duration} of experience · ${level}`,
+    experienceTenure: (years) => years === 0 ? "Less than 1 year" : `≈ ${years} ${years === 1 ? "year" : "years"}`,
     seniority: { junior: "Junior", mid: "Mid-level", senior: "Senior", specialist: "Specialist" },
     summary: { title: "Summary", subtitle: "Professional profile and areas of expertise" },
     experience: { title: "Professional Experience", subtitle: "Recent projects, impact, and technologies" },

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Calendar, Building2, MapPin } from "lucide-react";
-import { formatPeriod, type Experience } from "../constants";
+import { Calendar, Building2, Clock3, MapPin } from "lucide-react";
+import { formatPeriod, getApproximateTenureYears, type Experience } from "../constants";
 import type { PortfolioCopy } from "../portfolioCopy";
 import { Details } from "./Details";
 
@@ -8,6 +8,7 @@ export function TimelineItem({ exp, side, copy }: { exp: Experience; side: "left
     const [open, setOpen] = useState(false);
     const detailsId = useId();
     const isLeft = side === "left";
+    const tenureYears = getApproximateTenureYears(exp.period);
 
     const itemRef = useRef<HTMLLIElement | null>(null);
     const [visible, setVisible] = useState(() => typeof IntersectionObserver === "undefined");
@@ -45,10 +46,18 @@ export function TimelineItem({ exp, side, copy }: { exp: Experience; side: "left
                         <div className="flex flex-wrap items-start justify-between gap-2">
                             <h3 className="text-lg font-semibold text-zinc-900">{exp.role}</h3>
                             {exp.period && (
-                                <span className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
-                                    <Calendar aria-hidden="true" className="h-4 w-4 text-blue-500" />
-                                    {formatPeriod(exp.period)}
-                                </span>
+                                <div className="flex flex-wrap gap-2 text-xs font-medium text-zinc-600">
+                                    <span className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1">
+                                        <Calendar aria-hidden="true" className="h-4 w-4 text-blue-500" />
+                                        {formatPeriod(exp.period)}
+                                    </span>
+                                    {tenureYears !== undefined && (
+                                        <span className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1">
+                                            <Clock3 aria-hidden="true" className="h-4 w-4 text-blue-500" />
+                                            {copy.experienceTenure(tenureYears)}
+                                        </span>
+                                    )}
+                                </div>
                             )}
                         </div>
                         <p className="flex items-center gap-2 text-sm font-semibold text-zinc-700">
