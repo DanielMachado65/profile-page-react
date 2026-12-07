@@ -48,7 +48,6 @@ export type PortfolioCopy = {
   portfolioLink: string;
   technologies: string;
   projects: string;
-  keyResults: string;
   showDetails: string;
   hideDetails: string;
   lastUpdated: string;
@@ -79,7 +78,6 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     portfolioLink: "Portfólio",
     technologies: "Tecnologias",
     projects: "Projetos",
-    keyResults: "Resultados-chave",
     showDetails: "Ver detalhes",
     hideDetails: "Ocultar detalhes",
     lastUpdated: "Última atualização",
@@ -90,7 +88,7 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     languagePicker: "Portfolio language",
     downloadDocuments: "Download documents",
     resume: "Resume",
-    exportPdf: "Export resume",
+    exportPdf: "General resume",
     coverLetter: "Cover letter",
     downloadResumeDocx: "Resume in Word",
     downloadCoverLetterDocx: "Cover letter in Word",
@@ -108,7 +106,6 @@ export const portfolioCopy: Record<PortfolioLanguage, PortfolioCopy> = {
     portfolioLink: "Portfolio",
     technologies: "Technologies",
     projects: "Projects",
-    keyResults: "Key results",
     showDetails: "Show details",
     hideDetails: "Hide details",
     lastUpdated: "Last updated",

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { flushSync } from "react-dom";
 import { contactMeta, extractPeriodRange, getProfile, languageMeta, type Profile } from "./constants";
 import { portfolioCopy, portfolioLocales, type PortfolioCopy, type PortfolioLanguage } from "./portfolioCopy";
 import { usePortfolioLanguage } from "./portfolioLanguage";
@@ -6,6 +7,7 @@ import { DocumentDownloads } from "./components/DocumentDownloads";
 import { LanguagePicker } from "./components/LanguagePicker";
 import { PrintResume } from "./components/PrintResume";
 import { TimelineItem } from "./components/TimelineItem";
+import type { ResumeVariant } from "./resumeVariants";
 import {
   Languages,
   GraduationCap,
@@ -180,6 +182,7 @@ const StackItem = React.memo(function StackItem({
 
 export default function ResumePage() {
   const { language, changeLanguage } = usePortfolioLanguage();
+  const [resumeVariant, setResumeVariant] = useState<ResumeVariant>("base");
   const profile = useMemo(() => getProfile(language), [language]);
   const copy = portfolioCopy[language];
 
@@ -187,19 +190,31 @@ export default function ResumePage() {
     document.title = copy.pageTitle(profile.name);
   }, [copy, profile.name]);
 
+  useEffect(() => {
+    const resetResumeVariant = () => setResumeVariant("base");
+    window.addEventListener("afterprint", resetResumeVariant);
+    return () => window.removeEventListener("afterprint", resetResumeVariant);
+  }, []);
+
+  function exportResume(variant: ResumeVariant) {
+    flushSync(() => setResumeVariant(variant));
+    window.print();
+  }
+
   return (
     <>
-      <PortfolioScreen profile={profile} copy={copy} language={language} onLanguageChange={changeLanguage} />
-      <PrintResume profile={profile} copy={copy} language={language} />
+      <PortfolioScreen profile={profile} copy={copy} language={language} onLanguageChange={changeLanguage} onResumeExport={exportResume} />
+      <PrintResume profile={profile} copy={copy} language={language} variant={resumeVariant} />
     </>
   );
 }
 
-function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
+function PortfolioScreen({ profile, copy, language, onLanguageChange, onResumeExport }: {
   profile: Profile;
   copy: PortfolioCopy;
   language: PortfolioLanguage;
   onLanguageChange: (language: PortfolioLanguage) => void;
+  onResumeExport: (variant: ResumeVariant) => void;
 }) {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const lineProgress = useRafScrollProgress(timelineRef as React.RefObject<HTMLElement>);
@@ -284,7 +299,7 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
                 {experienceSummary && <p className="text-sm text-zinc-500 mt-2">{experienceSummary}</p>}
               </div>
             </div>
-            <DocumentDownloads language={language} />
+            <DocumentDownloads language={language} onResumeExport={onResumeExport} />
           </div>
 
           <nav className="grid min-w-0 gap-3 sm:grid-cols-2" aria-label={copy.contactDetails}>

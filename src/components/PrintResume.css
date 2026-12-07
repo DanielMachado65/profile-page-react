@@ -23,6 +23,10 @@
     font-variant-ligatures: none;
   }
 
+  .resume-document {
+    line-height: 1.3;
+  }
+
   .resume-print a {
     color: inherit;
     text-decoration: underline;
@@ -101,12 +105,6 @@
   .resume-bullets {
     margin: 1mm 0 0 5mm;
     list-style: disc;
-  }
-
-  .resume-results-heading {
-    margin-top: 2mm;
-    font-weight: 700;
-    break-after: avoid;
   }
 
   .resume-bullets li + li,

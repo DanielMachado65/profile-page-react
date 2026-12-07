@@ -13,10 +13,10 @@ export function Details({ exp, copy }: { exp: Experience; copy: PortfolioCopy })
                 <section>
                     <h4 className="font-semibold text-zinc-900">{copy.projects}</h4>
                     <ul className="mt-2 space-y-3">
-                        {exp.projects.map(({ name, description, result, link }) => (
-                            <li key={name} className="rounded-xl border border-zinc-100 bg-zinc-50 p-3">
+                        {exp.projects.map(({ id, name, description, validation, result, link }) => (
+                            <li key={id} className="rounded-xl border border-zinc-100 bg-zinc-50 p-3">
                                 <h5 className="font-semibold text-zinc-900">{name}</h5>
-                                <p className="mt-1">{description}</p>
+                                <p className="mt-1">{description}{validation && ` ${validation}`}</p>
                                 {result && <p className="mt-2 font-semibold text-blue-800">{result}</p>}
                                 {link && (
                                     <a

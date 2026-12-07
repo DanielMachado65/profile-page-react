@@ -2,10 +2,11 @@ import type { Profile } from "../constants";
 import type { PortfolioLanguage } from "../portfolioCopy";
 import "./PrintResume.css";
 
-export function PrintIdentity({ profile, portfolioLabel, language }: {
+export function PrintIdentity({ profile, portfolioLabel, language, headline = profile.title }: {
   profile: Profile;
   portfolioLabel: string;
   language: PortfolioLanguage;
+  headline?: string;
 }) {
   const portfolioUrl = new URL(profile.portfolioUrl);
   portfolioUrl.searchParams.set("lang", language);
@@ -15,7 +16,7 @@ export function PrintIdentity({ profile, portfolioLabel, language }: {
   return (
     <div className="resume-identity">
       <h1>{profile.name}</h1>
-      <p className="resume-title">{profile.title}</p>
+      <p className="resume-title">{headline}</p>
       <address>
         <p>{directContacts.map(({ href, value }) => <a key={href} href={href}>{value}</a>)}</p>
         <p>

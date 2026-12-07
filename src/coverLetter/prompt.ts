@@ -56,8 +56,9 @@ export function buildCoverLetterPrompt(job: JobDetails, profile: Profile, langua
       `${entry.role}, ${entry.company}${period}`,
       entry.companyContext,
       ...entry.bullets.map((bullet) => `- ${bullet}`),
-      ...(entry.projects ?? []).map(({ name, description, result }) => (
-        `- ${name} - ${[description, result].filter(Boolean).join(" ")}`
+      entry.result && `- ${entry.result}`,
+      ...(entry.projects ?? []).map(({ name, description, validation, result }) => (
+        `- ${name} - ${[description, validation, result].filter(Boolean).join(" ")}`
       )),
     ].filter(Boolean).join("\n");
   });

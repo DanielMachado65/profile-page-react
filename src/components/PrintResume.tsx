@@ -1,11 +1,34 @@
 import { formatExperiencePeriod, formatPeriod, type Experience, type Profile } from "../constants";
 import type { PortfolioCopy, PortfolioLanguage } from "../portfolioCopy";
+import { targetedResumes, type ResumeVariant, type TargetedResume } from "../resumeVariants";
 import { PrintIdentity } from "./PrintIdentity";
 
-function PrintExperience({ exp, language, keyResults }: { exp: Experience; language: PortfolioLanguage; keyResults: string }) {
-  const projects = exp.projects ?? [];
-  const measuredProjects = projects.filter(({ result }) => result);
-  const otherProjects = projects.filter(({ result }) => !result);
+function PrintExperience({ exp, language, target }: {
+  exp: Experience;
+  language: PortfolioLanguage;
+  target?: TargetedResume;
+}) {
+  const projects = [...(exp.projects ?? [])];
+  if (target) {
+    const order: readonly string[] = target.projectOrder;
+    const rank = (id: string) => {
+      const index = order.indexOf(id);
+      return index === -1 ? order.length : index;
+    };
+    projects.sort((first, second) => rank(first.id) - rank(second.id));
+  }
+  const projectsFirst = target?.id === "seniorEngineer";
+  const responsibilities = exp.bullets.map((bullet, index) => (
+    <li key={bullet}>
+      {bullet}
+      {index === 0 && exp.result && <> <strong>{exp.result}</strong></>}
+    </li>
+  ));
+  const projectBullets = projects.map(({ id, description, validation, result }) => (
+    <li key={id}>
+      {(projectsFirst ? [validation, description, result] : [description, validation, result]).filter(Boolean).join(" ")}
+    </li>
+  ));
 
   return (
     <article className="resume-entry">
@@ -17,41 +40,34 @@ function PrintExperience({ exp, language, keyResults }: { exp: Experience; langu
       )}
       {exp.companyContext && <p className="resume-context">{exp.companyContext}</p>}
       <ul className="resume-bullets">
-        {exp.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-        {otherProjects.map(({ name, description }) => <li key={name}>{description}</li>)}
+        {projectsFirst ? projectBullets : responsibilities}
+        {projectsFirst ? responsibilities : projectBullets}
       </ul>
-      {measuredProjects.length > 0 && (
-        <>
-          <h4 className="resume-results-heading">{keyResults}</h4>
-          <ul className="resume-bullets">
-            {measuredProjects.map(({ name, description, result }) => (
-              <li key={name}><strong>{result}</strong> {description}</li>
-            ))}
-          </ul>
-        </>
-      )}
     </article>
   );
 }
 
-export function PrintResume({ profile, copy, language }: {
+export function PrintResume({ profile, copy, language, variant }: {
   profile: Profile;
   copy: PortfolioCopy;
   language: PortfolioLanguage;
+  variant: ResumeVariant;
 }) {
+  const target = language === "en" ? targetedResumes.find(({ id }) => id === variant) : undefined;
+
   return (
-    <article className="resume-print">
-      <PrintIdentity profile={profile} portfolioLabel={copy.portfolioLink} language={language} />
+    <article className="resume-print resume-document">
+      <PrintIdentity profile={profile} portfolioLabel={copy.portfolioLink} language={language} headline={target?.headline} />
 
       <section>
         <h2>{copy.summary.title}</h2>
-        <p>{profile.summary}</p>
+        <p>{target?.summary ?? profile.summary}</p>
       </section>
 
       <section>
         <h2>{copy.experience.title}</h2>
         {profile.experiences.map((exp) => (
-          <PrintExperience key={exp.company} exp={exp} language={language} keyResults={copy.keyResults} />
+          <PrintExperience key={exp.company} exp={exp} language={language} target={target} />
         ))}
       </section>
 

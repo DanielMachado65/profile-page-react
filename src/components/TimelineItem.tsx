@@ -77,6 +77,7 @@ export function TimelineItem({ exp, side, copy, language }: {
                     </header>
 
                     {exp.bullets[0] && <p className="text-sm leading-relaxed text-zinc-700">{exp.bullets[0]}</p>}
+                    {exp.result && <p className="text-sm font-semibold leading-relaxed text-blue-800">{exp.result}</p>}
 
                     <div className="border-t border-zinc-100 pt-3">
                         <button

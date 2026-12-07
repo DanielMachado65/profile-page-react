@@ -8,8 +8,10 @@ import {
 } from "./portfolioCopy";
 
 type ExperienceProject<Text> = {
+  id: string;
   name: Text;
   description: Text;
+  validation?: Text;
   result?: Text;
   link?: { label: Text; href: string };
 };
@@ -23,6 +25,7 @@ export type Experience<Text = string> = {
   location?: Text;
   period?: ExperiencePeriod;
   bullets: readonly Text[];
+  result?: Text;
   projects?: readonly ExperienceProject<Text>[];
   stack: Text;
 };
@@ -123,8 +126,8 @@ const educationLocation = {
 const profile = {
   name: "Daniel Machado Pintos",
   title: {
-    pt: "Líder técnico · Engenheiro de software",
-    en: "Tech Lead · Software Engineer",
+    pt: "Líder técnico e engenheiro de software sênior",
+    en: "Tech Lead and Senior Software Engineer",
   },
   photo: "https://github.com/danielmachado65.png",
   portfolioUrl: "https://danielmachado65.github.io/profile-page-react/",
@@ -155,8 +158,8 @@ const profile = {
     },
   ],
   summary: {
-    pt: "Líder técnico e engenheiro de software full stack com experiência em liderança de equipes, aquisição de clientes e experimentação orientada por métricas. Atuação com Ruby, Go, Elixir, TypeScript, Vue.js e React, além de arquitetura de microsserviços, sistemas de recomendação, IA e infraestrutura na AWS.",
-    en: "Tech Lead and full-stack software engineer with experience leading teams, building customer acquisition flows, and running data-driven experiments. Hands-on experience with Ruby, Go, Elixir, TypeScript, Vue.js, React, microservices, recommendation systems, AI, and AWS infrastructure.",
+    pt: "Líder técnico e engenheiro full stack com experiência em aquisição e ativação de clientes. Trabalhei com Produto para analisar o funil de aquisição e avaliar mudanças com testes A/B. Desenvolvi um serviço de mensageria em TypeScript e Go, criei aplicações com Ruby e React e migrei sistemas monolíticos para microsserviços.",
+    en: "Tech Lead and full-stack software engineer with experience in customer acquisition and activation. Worked with Product to review funnel metrics and evaluate changes through A/B tests. Built a messaging service in TypeScript and Go, developed applications with Ruby and React, and migrated monolithic systems to microservices.",
   },
   education: [
     {
@@ -202,10 +205,12 @@ const profile = {
       items: [
         "Ruby",
         "Elixir",
-        "Python",
-        "Go",
-        "JavaScript (Node.js / NestJS)",
         "TypeScript",
+        "Go",
+        "Java",
+        "Python",
+        "JavaScript (Node.js / NestJS)",
+        { pt: "Microsserviços", en: "Microservices" },
         "GraphQL",
         "gRPC",
         "REST",
@@ -215,9 +220,6 @@ const profile = {
         "Redis",
         "RabbitMQ",
         "Kafka",
-        "Docker",
-        "Kubernetes",
-        { pt: "Microsserviços", en: "Microservices" },
       ],
     },
     {
@@ -239,8 +241,11 @@ const profile = {
       area: { pt: "DevOps e nuvem", en: "DevOps and Cloud" },
       items: [
         "AWS",
-        "Amazon SQS / SNS",
+        "Amazon SQS",
+        "Amazon SNS",
         "Google Cloud",
+        "Docker",
+        "Kubernetes",
         "Terraform",
         "Pulumi",
         "CI/CD",
@@ -274,27 +279,28 @@ const profile = {
       period: { start: "2025-11", end: "2026-12" },
       bullets: [
         {
-          pt: "Liderei a equipe de aquisição e ativação de clientes e, após a divisão em duas equipes, segui como líder técnico de uma delas. Alinhei prioridades de produto e engenharia com PM e VL.",
-          en: "Led the customer acquisition and activation team. After it split in two, continued as tech lead for one team and aligned product and engineering priorities with the PM and VL.",
+          pt: "Liderei a equipe de aquisição e ativação de clientes e segui como líder técnico de uma das duas equipes após a divisão.",
+          en: "Led the customer acquisition and activation team and remained technical lead for one of the two teams after the split.",
         },
         {
-          pt: "Usei métricas do funil de aquisição para orientar decisões de produto e avaliar testes A/B no VWO, com feature flags gerenciadas no Unleash.",
-          en: "Used acquisition funnel metrics to guide product decisions and evaluate A/B tests in VWO, with feature flags managed in Unleash.",
+          pt: "Trabalhei com Produto e as demais áreas envolvidas para alinhar prioridades com Engenharia. Usei dados do funil para orientar decisões de produto e avaliar testes A/B no VWO, com feature flags no Unleash.",
+          en: "Worked with the product manager and other stakeholders to align product and engineering priorities. Used funnel data to inform product decisions and evaluate A/B tests in VWO, with feature flags in Unleash.",
         },
       ],
+      result: {
+        pt: "A conversão em contratação de planos subiu de 11% para 16%, um ganho de 5 pontos percentuais.",
+        en: "Plan purchase conversion rose from 11% to 16%, a gain of 5 percentage points.",
+      },
       projects: [
         {
+          id: "strapi",
           name: {
             pt: "CMS para experimentação e recomendação de planos",
             en: "CMS for experimentation and plan recommendations",
           },
           description: {
-            pt: "Liderei a implantação do Strapi para testar componentes por grupo de usuários e gerenciar recomendações de planos.",
-            en: "Led the Strapi rollout to test components by user cohort and manage plan recommendations.",
-          },
-          result: {
-            pt: "A conversão em contratação de planos subiu de 11% para 16% (+5 p.p.). Produto passou a conduzir experimentos sem depender de Engenharia.",
-            en: "Plan purchase conversion rose from 11% to 16% (+5 percentage points). Product could run experiments independently of Engineering.",
+            pt: "Liderei a implantação do Strapi para que Produto pudesse conduzir seus próprios experimentos, testar componentes por grupo de usuários e gerenciar recomendações de planos.",
+            en: "Led the Strapi rollout so Product could run experiments independently of Engineering, test components with different groups of users, and manage plan recommendations.",
           },
           link: {
             label: { pt: "Ver seleção de planos", en: "View plan selection" },
@@ -302,14 +308,19 @@ const profile = {
           },
         },
         {
+          id: "checkout",
           name: "Fast Checkout",
           description: {
-            pt: "Liderei a migração do Fast Checkout do monólito para um microsserviço com Amazon SQS e rede interna. Automatizei a validação com Cypress e K9.",
-            en: "Led the Fast Checkout migration from the monolith to a microservice using Amazon SQS and internal networking. Automated validation with Cypress and K9.",
+            pt: "Liderei a migração do Fast Checkout do monólito para um microsserviço com Amazon SQS e comunicação pela rede interna.",
+            en: "Led the migration of Fast Checkout from the monolith to a microservice using Amazon SQS and internal networking.",
+          },
+          validation: {
+            pt: "Automatizei a validação do checkout com Cypress e testes de integração com K9.",
+            en: "Automated checkout validation with Cypress and K9 integration tests.",
           },
           result: {
-            pt: "A jornada de contratação caiu para menos de 3 minutos, com tempo de resposta de referência de 220 ms por requisição e melhorias de observabilidade e monitoramento.",
-            en: "The purchase flow took under 3 minutes, with a 220 ms reference response time per request and improved observability and monitoring.",
+            pt: "O tempo de contratação caiu para menos de 3 minutos. O tempo de resposta de referência foi de 220 ms por requisição, e houve melhorias na observabilidade e no monitoramento.",
+            en: "Customers could complete a purchase in under 3 minutes. The reference response time was 220 ms per request, and observability and monitoring improved.",
           },
           link: {
             label: { pt: "Ver Fast Checkout", en: "View Fast Checkout" },
@@ -317,14 +328,15 @@ const profile = {
           },
         },
         {
+          id: "onboarding",
           name: { pt: "Cadastro simplificado", en: "Simplified sign-up" },
           description: {
-            pt: "Desenvolvi com o time um cadastro e onboarding simplificados para mostrar o valor do produto na primeira interação.",
-            en: "Helped build a simplified sign-up and onboarding flow to demonstrate product value on the first interaction.",
+            pt: "Simplifiquei com a equipe o cadastro e os primeiros passos para que novos usuários pudessem conhecer o valor do produto logo no primeiro contato.",
+            en: "Built a simpler sign-up and onboarding flow with the team so new users could see the product’s value during their first interaction.",
           },
           result: {
-            pt: "O envio de documentos para assinatura por contas em teste aumentou 7%.",
-            en: "Documents sent for signature by trial accounts increased by 7%.",
+            pt: "O número de documentos que contas em período de teste enviaram para assinatura subiu 7%.",
+            en: "The number of documents trial accounts sent for signature rose by 7%.",
           },
           link: {
             label: { pt: "Ver cadastro", en: "View sign-up" },
@@ -332,27 +344,29 @@ const profile = {
           },
         },
         {
+          id: "outbox",
           name: {
             pt: "Padrão Outbox para validações de segurança",
             en: "Outbox pattern for security checks",
           },
           description: {
-            pt: "Iniciei a adoção do padrão Outbox com Amazon SNS para executar validações de segurança na Receita Federal de forma assíncrona, sem bloquear o fluxo do usuário.",
-            en: "Initiated adoption of the outbox pattern with Amazon SNS so security checks with Brazil’s Federal Revenue Service could run in the background while users continued through the flow.",
+            pt: "Iniciei a adoção do padrão Outbox com Amazon SNS para que a consulta de segurança à Receita Federal pudesse rodar em segundo plano enquanto o usuário seguia no fluxo.",
+            en: "Started adopting the outbox pattern with Amazon SNS so users could continue while security checks with Brazil’s Federal Revenue Service ran in the background.",
           },
         },
         {
+          id: "julia",
           name: {
             pt: "Júlia, assistente de IA conversacional",
             en: "Júlia, conversational AI assistant",
           },
           description: {
-            pt: "Implementei a Júlia, assistente de IA para aquisição de produtos, com processamento distribuído por filas, integração com n8n e registros no Redis.",
-            en: "Implemented Júlia, a conversational AI assistant for purchasing products, using distributed queues, n8n, and Redis.",
+            pt: "Implementei a Júlia, assistente de IA que orientava clientes na compra de planos, com processamento distribuído por filas, integração com n8n e registros no Redis.",
+            en: "Implemented the logic behind Júlia, a conversational AI assistant that helped customers choose and purchase plans. Used distributed queues, n8n, and Redis.",
           },
           result: {
-            pt: "Ao recomendar o Plus a clientes que consideravam o Start, a Júlia aumentou em 5% as contratações com upgrade de Start para Plus.",
-            en: "By recommending Plus to customers considering Start, Júlia increased purchases involving a Start-to-Plus upgrade by 5%.",
+            pt: "As recomendações da Júlia a clientes que consideravam o Start aumentaram em 5% as contratações com upgrade para o Plus.",
+            en: "Júlia’s recommendations increased purchases with a Start-to-Plus upgrade by 5%.",
           },
           link: {
             label: {
@@ -379,15 +393,15 @@ const profile = {
       bullets: [
         {
           pt: "Evoluí o sistema central do app e liderei a migração de front-ends monolíticos para aplicações modulares.",
-          en: "Developed the core system behind the app and led the migration from monolithic front ends to modular front-end applications.",
+          en: "Developed the app’s core system and led the migration from monolithic frontends to modular applications.",
         },
         {
           pt: "Entreguei um serviço de mensagens em TypeScript e Go e uma biblioteca de rastreamento de usuários integrada com AWS, RabbitMQ e Google Cloud.",
-          en: "Delivered a messaging service in TypeScript and Go and a user tracking library integrated with AWS, RabbitMQ, and Google Cloud.",
+          en: "Delivered a messaging service written in TypeScript and Go and a user tracking library integrated with AWS, RabbitMQ, and Google Cloud.",
         },
         {
           pt: "Acompanhei 2 aquisições enquanto a empresa crescia de startup para uma operação internacional.",
-          en: "Worked through two company acquisitions as the business grew from a startup to international scale.",
+          en: "Worked through two acquisitions as the company grew from a startup into an international business.",
         },
       ],
       stack:
@@ -401,7 +415,7 @@ const profile = {
       company: "VidMob",
       companyContext: {
         pt: "Atuação iniciada na Chiligum, que se tornou subsidiária da VidMob.",
-        en: "Started at Chiligum, which later became a VidMob subsidiary.",
+        en: "Joined Chiligum before it became a VidMob subsidiary.",
       },
       location: {
         pt: "São Paulo (BR) / Nova York (EUA)",
@@ -415,11 +429,11 @@ const profile = {
         },
         {
           pt: "Desenvolvi automações criativas em Ruby, soluções de escalabilidade em Elixir, módulos Java para pipelines de mídia e front-ends React com design system próprio.",
-          en: "Worked on creative automation in Ruby, scalability in Elixir, Java modules for media pipelines, and React front ends using an in-house design system.",
+          en: "Built creative automation features in Ruby, scaling solutions in Elixir, Java modules for media pipelines, and React frontends using an in-house design system.",
         },
         {
           pt: "Acompanhei a aquisição internacional e trabalhei por dois meses presencialmente em Nova York.",
-          en: "Worked through the international acquisition, including two months on-site in New York.",
+          en: "Worked through the international acquisition and spent two months on-site in New York.",
         },
       ],
       stack:
@@ -436,15 +450,15 @@ const profile = {
       bullets: [
         {
           pt: "Mantive e evoluí sistemas de RH e controle de ponto com Ruby no back-end e React no front-end.",
-          en: "Maintained and developed HR and time-tracking systems using Ruby on the back end and React on the front end.",
+          en: "Maintained and extended HR and time-tracking systems with a Ruby backend and a React frontend.",
         },
         {
           pt: "Melhorei o desempenho, corrigi problemas críticos e entreguei funcionalidades de forma incremental.",
-          en: "Improved performance, fixed critical issues, and delivered features incrementally.",
+          en: "Improved performance, resolved critical issues, and delivered features incrementally.",
         },
         {
           pt: "Usei Google Cloud para implantar, monitorar e escalar o produto mantendo sua estabilidade.",
-          en: "Used Google Cloud to deploy, monitor, and scale the product while maintaining stability.",
+          en: "Deployed, monitored, and scaled the product on Google Cloud while maintaining stability.",
         },
       ],
       stack: "Ruby, React; Infra: Google Cloud.",
@@ -460,11 +474,11 @@ const profile = {
       bullets: [
         {
           pt: "Mantive e evoluí sistemas para agronomia em um contrato de curto prazo.",
-          en: "Completed a short-term contract maintaining and improving agronomy software.",
+          en: "Maintained and improved agronomy software on a short-term contract.",
         },
         {
           pt: "Corrigi problemas, aprimorei funcionalidades e dei suporte a serviços de rastreamento de eventos geológicos.",
-          en: "Fixed bugs, improved features, and supported services that track geological events.",
+          en: "Fixed bugs, improved features, and supported geological event tracking services.",
         },
       ],
       stack:
@@ -480,12 +494,12 @@ const profile = {
       period: { start: "2018-10", end: "2020-02" },
       bullets: [
         {
-          pt: "Mantive e evoluí uma plataforma de venda de ingressos para eventos orgânicos.",
-          en: "Maintained and developed an event ticketing platform.",
+          pt: "Mantive e evoluí uma plataforma de venda de ingressos para eventos.",
+          en: "Maintained and extended an event ticketing platform.",
         },
         {
           pt: "Desenvolvi um novo checkout, migrei o site legado para uma aplicação de página única (SPA) e movi a infraestrutura para AWS.",
-          en: "Built a new checkout flow, migrated a legacy site to a modern single-page application, and moved infrastructure to AWS.",
+          en: "Built a new checkout flow, migrated the legacy site to a single-page application, and moved the infrastructure to AWS.",
         },
       ],
       stack: "Ruby (Rails & Padrino), React (MobX), React Native.",
@@ -501,7 +515,7 @@ const profile = {
       bullets: [
         {
           pt: "Atuei em projetos de IA e blockchain e desenvolvi soluções de reconhecimento de fala com TensorFlow e Dialogflow.",
-          en: "Worked on AI and blockchain projects and developed speech recognition solutions with TensorFlow and Dialogflow.",
+          en: "Developed speech recognition solutions with TensorFlow and Dialogflow and contributed to AI and blockchain projects.",
         },
       ],
       stack: "Java, Python.",
@@ -604,9 +618,12 @@ function localizeExperience(
       exp.companyContext && localize(exp.companyContext, language),
     location: exp.location && localize(exp.location, language),
     bullets: exp.bullets.map((bullet) => localize(bullet, language)),
-    projects: exp.projects?.map(({ name, description, result, link }) => ({
+    result: exp.result && localize(exp.result, language),
+    projects: exp.projects?.map(({ id, name, description, validation, result, link }) => ({
+      id,
       name: localize(name, language),
       description: localize(description, language),
+      validation: validation && localize(validation, language),
       result: result && localize(result, language),
       link: link && { ...link, label: localize(link.label, language) },
     })),
