@@ -192,7 +192,7 @@ const profile = {
   ],
   languages: [
     { name: { pt: "Português", en: "Portuguese" }, level: "native" },
-    { name: { pt: "Inglês", en: "English" }, level: "advanced" },
+    { name: { pt: "Inglês", en: "English" }, level: "intermediate" },
     { name: { pt: "Espanhol", en: "Spanish" }, level: "basic" },
   ],
   techStacks: [

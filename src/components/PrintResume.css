@@ -19,7 +19,8 @@
 
     display: block;
     color: var(--resume-ink);
-    font: 10.5pt/1.36 Arial, sans-serif;
+    font: 10.5pt/1.36 Tahoma, Verdana, sans-serif;
+    font-variant-ligatures: none;
   }
 
   .resume-print a {
@@ -37,7 +38,6 @@
     font-size: 26pt;
     line-height: 1.08;
     font-weight: 700;
-    letter-spacing: -0.025em;
   }
 
   .resume-title {
@@ -99,7 +99,7 @@
   }
 
   .resume-bullets {
-    margin: 1mm 0 0 4mm;
+    margin: 1mm 0 0 5mm;
     list-style: disc;
   }
 
