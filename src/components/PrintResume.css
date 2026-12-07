@@ -103,6 +103,12 @@
     list-style: disc;
   }
 
+  .resume-results-heading {
+    margin-top: 2mm;
+    font-weight: 700;
+    break-after: avoid;
+  }
+
   .resume-bullets li + li,
   .resume-skills li + li,
   .resume-education li + li {

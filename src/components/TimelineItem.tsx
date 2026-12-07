@@ -1,14 +1,19 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Calendar, Building2, Clock3, MapPin } from "lucide-react";
-import { formatPeriod, getApproximateTenureYears, type Experience } from "../constants";
-import type { PortfolioCopy } from "../portfolioCopy";
+import { formatExperiencePeriod, formatExperienceTenure, type Experience } from "../constants";
+import type { PortfolioCopy, PortfolioLanguage } from "../portfolioCopy";
 import { Details } from "./Details";
 
-export function TimelineItem({ exp, side, copy }: { exp: Experience; side: "left" | "right"; copy: PortfolioCopy }) {
+export function TimelineItem({ exp, side, copy, language }: {
+    exp: Experience;
+    side: "left" | "right";
+    copy: PortfolioCopy;
+    language: PortfolioLanguage;
+}) {
     const [open, setOpen] = useState(false);
     const detailsId = useId();
     const isLeft = side === "left";
-    const tenureYears = getApproximateTenureYears(exp.period);
+    const tenure = formatExperienceTenure(exp.period, language);
 
     const itemRef = useRef<HTMLLIElement | null>(null);
     const [visible, setVisible] = useState(() => typeof IntersectionObserver === "undefined");
@@ -49,12 +54,12 @@ export function TimelineItem({ exp, side, copy }: { exp: Experience; side: "left
                                 <div className="flex flex-wrap gap-2 text-xs font-medium text-zinc-600">
                                     <span className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1">
                                         <Calendar aria-hidden="true" className="h-4 w-4 text-blue-500" />
-                                        {formatPeriod(exp.period)}
+                                        {formatExperiencePeriod(exp.period, language)}
                                     </span>
-                                    {tenureYears !== undefined && (
+                                    {tenure && (
                                         <span className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1">
                                             <Clock3 aria-hidden="true" className="h-4 w-4 text-blue-500" />
-                                            {copy.experienceTenure(tenureYears)}
+                                            {tenure}
                                         </span>
                                     )}
                                 </div>

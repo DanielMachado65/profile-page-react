@@ -1,21 +1,35 @@
-import { formatPeriod, type Experience, type Profile } from "../constants";
+import { formatExperiencePeriod, formatPeriod, type Experience, type Profile } from "../constants";
 import type { PortfolioCopy, PortfolioLanguage } from "../portfolioCopy";
 import { PrintIdentity } from "./PrintIdentity";
 
-function PrintExperience({ exp }: { exp: Experience }) {
+function PrintExperience({ exp, language, keyResults }: { exp: Experience; language: PortfolioLanguage; keyResults: string }) {
+  const projects = exp.projects ?? [];
+  const measuredProjects = projects.filter(({ result }) => result);
+  const otherProjects = projects.filter(({ result }) => !result);
+
   return (
     <article className="resume-entry">
       <h3>{exp.role} · {exp.company}</h3>
       {(exp.location || exp.period) && (
         <p className="resume-meta">
-          {[exp.location, exp.period && formatPeriod(exp.period, " - ")].filter(Boolean).join(" · ")}
+          {[exp.location, exp.period && formatExperiencePeriod(exp.period, language, " - ")].filter(Boolean).join(" · ")}
         </p>
       )}
       {exp.companyContext && <p className="resume-context">{exp.companyContext}</p>}
       <ul className="resume-bullets">
         {exp.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-        {exp.projects?.map(({ name, description }) => <li key={name}>{description}</li>)}
+        {otherProjects.map(({ name, description }) => <li key={name}>{description}</li>)}
       </ul>
+      {measuredProjects.length > 0 && (
+        <>
+          <h4 className="resume-results-heading">{keyResults}</h4>
+          <ul className="resume-bullets">
+            {measuredProjects.map(({ name, description, result }) => (
+              <li key={name}><strong>{result}</strong> {description}</li>
+            ))}
+          </ul>
+        </>
+      )}
     </article>
   );
 }
@@ -36,7 +50,9 @@ export function PrintResume({ profile, copy, language }: {
 
       <section>
         <h2>{copy.experience.title}</h2>
-        {profile.experiences.map((exp) => <PrintExperience key={exp.company} exp={exp} />)}
+        {profile.experiences.map((exp) => (
+          <PrintExperience key={exp.company} exp={exp} language={language} keyResults={copy.keyResults} />
+        ))}
       </section>
 
       <section className="resume-skills">

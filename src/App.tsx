@@ -359,7 +359,7 @@ function PortfolioScreen({ profile, copy, language, onLanguageChange }: {
             </span>
             <ol className="grid gap-6 md:gap-10">
               {profile.experiences.map((exp, i) => (
-                <TimelineItem key={exp.company} exp={exp} side={i % 2 === 0 ? "left" : "right"} copy={copy} />
+                <TimelineItem key={exp.company} exp={exp} side={i % 2 === 0 ? "left" : "right"} copy={copy} language={language} />
               ))}
             </ol>
           </div>

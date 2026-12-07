@@ -1,6 +1,8 @@
 import { Phone, Mail, Github, Linkedin, Instagram } from "lucide-react";
 import {
   localize,
+  portfolioCopy,
+  portfolioLocales,
   type LocalizedText,
   type PortfolioLanguage,
 } from "./portfolioCopy";
@@ -8,15 +10,18 @@ import {
 type ExperienceProject<Text> = {
   name: Text;
   description: Text;
+  result?: Text;
   link?: { label: Text; href: string };
 };
+
+type ExperiencePeriod = string | { start: string; end?: string };
 
 export type Experience<Text = string> = {
   role: string;
   company: string;
   companyContext?: Text;
   location?: Text;
-  period?: string;
+  period?: ExperiencePeriod;
   bullets: readonly Text[];
   projects?: readonly ExperienceProject<Text>[];
   stack: Text;
@@ -34,7 +39,17 @@ function parseYearStart(value?: string) {
   return match ? Date.UTC(Number(match[0]), 0, 1) : 0;
 }
 
-export function extractPeriodRange(period?: string) {
+function parseMonthStart(value?: string) {
+  if (!value || !/^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(value)) return 0;
+  const [year, month] = value.split("-").map(Number);
+  return Date.UTC(year, month - 1, 1);
+}
+
+export function extractPeriodRange(period?: ExperiencePeriod) {
+  if (period && typeof period !== "string") {
+    return { start: parseMonthStart(period.start), end: parseMonthStart(period.end) };
+  }
+
   const segments = period?.split(/[–-]/).map((part) => part.trim()).filter(Boolean);
 
   return {
@@ -43,13 +58,56 @@ export function extractPeriodRange(period?: string) {
   };
 }
 
-export function getApproximateTenureYears(period?: string) {
+function getApproximateTenureYears(period?: string) {
   if (!period || !/^\s*\d{4}\s*[–-]\s*\d{4}\s*$/.test(period)) return undefined;
 
   const { start, end } = extractPeriodRange(period);
   if (!start || !end || end < start) return undefined;
 
   return new Date(end).getUTCFullYear() - new Date(start).getUTCFullYear();
+}
+
+export function formatExperiencePeriod(period: ExperiencePeriod, language: PortfolioLanguage, separator = " – ") {
+  if (typeof period === "string") return formatPeriod(period, separator);
+
+  const { start, end } = extractPeriodRange(period);
+  if (!start) return "";
+  const formatter = new Intl.DateTimeFormat(portfolioLocales[language].tag, {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  if (!end) {
+    return localize({ pt: `Início em ${formatter.format(start)}`, en: `Started ${formatter.format(start)}` }, language);
+  }
+  return start === end ? formatter.format(start) : `${formatter.format(start)}${separator}${formatter.format(end)}`;
+}
+
+export function formatExperienceTenure(period: ExperiencePeriod | undefined, language: PortfolioLanguage) {
+  if (!period || typeof period === "string") {
+    const years = getApproximateTenureYears(period);
+    return years === undefined ? undefined : portfolioCopy[language].experienceTenure(years);
+  }
+
+  const { start, end } = extractPeriodRange(period);
+  if (!start || !end || end < start) return undefined;
+
+  const first = new Date(start);
+  const last = new Date(end);
+  // Month-only LinkedIn ranges count both the starting and ending months.
+  const months = (last.getUTCFullYear() - first.getUTCFullYear()) * 12
+    + last.getUTCMonth() - first.getUTCMonth() + 1;
+  const locale = portfolioLocales[language].tag;
+  const formatUnit = (value: number, unit: "year" | "month") =>
+    new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "long" }).format(value);
+  const years = Math.floor(months / 12);
+  const remaining = months % 12;
+  const parts = [
+    years ? formatUnit(years, "year") : "",
+    remaining ? formatUnit(remaining, "month") : "",
+  ].filter(Boolean);
+
+  return new Intl.ListFormat(locale, { type: "conjunction" }).format(parts);
 }
 
 const curitiba = { pt: "Curitiba (Brasil)", en: "Curitiba (Brazil)" };
@@ -112,17 +170,17 @@ const profile = {
     },
     {
       course: {
-        pt: "Pós-graduação em Agile Software Development",
-        en: "Postgraduate Program in Agile Software Development",
+        pt: "Pós-graduação em Análise de Sistemas de Computação",
+        en: "Postgraduate Program in Computer Systems Analysis",
       },
       org: university,
       location: educationLocation.curitiba,
-      period: "2024–2025",
+      period: { pt: "jan. de 2024 – out. de 2025", en: "Jan 2024 – Oct 2025" },
     },
     {
       course: {
-        pt: "B.Sc. em Systems Analysis",
-        en: "B.Sc. in Systems Analysis",
+        pt: "Tecnólogo em Análise e Desenvolvimento de Sistemas",
+        en: "Technology Degree in Systems Analysis and Development",
       },
       org: university,
       location: educationLocation.curitiba,
@@ -209,10 +267,12 @@ const profile = {
     {
       role: "Tech Lead",
       company: "Clicksign",
+      location: { pt: "São Paulo (Brasil)", en: "São Paulo (Brazil)" },
+      period: { start: "2025-11", end: "2026-12" },
       bullets: [
         {
           pt: "Liderei a equipe de aquisição e ativação de clientes e, após a divisão em duas equipes, segui como Tech Lead de uma delas. Alinhei prioridades de produto e engenharia com PM e VL.",
-          en: "Led the customer acquisition team and, after it split in two, continued as tech lead for one of the resulting teams. Aligned product and engineering priorities with the product manager (PM) and VL.",
+          en: "Led the customer acquisition and activation team. After it split in two, continued as tech lead for one team and aligned product and engineering priorities with the PM and VL.",
         },
         {
           pt: "Usei métricas do funil de aquisição para orientar decisões de produto e avaliar testes A/B no VWO, com feature flags gerenciadas no Unleash.",
@@ -226,8 +286,12 @@ const profile = {
             en: "CMS for experimentation and plan recommendations",
           },
           description: {
-            pt: "Liderei a implantação do CMS Strapi, desacoplando a configuração dos experimentos do front-end e habilitando testes por grupo de usuários e gestão de recomendações de planos.",
-            en: "Led the Strapi CMS rollout, decoupling experiment configuration from the front end and enabling tests by user cohort and management of plan recommendations.",
+            pt: "Liderei a implantação do Strapi para testar componentes por grupo de usuários e gerenciar recomendações de planos.",
+            en: "Led the Strapi rollout to test components by user cohort and manage plan recommendations.",
+          },
+          result: {
+            pt: "A conversão em contratação de planos subiu de 11% para 16% (+5 p.p.). Produto passou a conduzir experimentos sem depender de Engenharia.",
+            en: "Plan purchase conversion rose from 11% to 16% (+5 percentage points). Product could run experiments independently of Engineering.",
           },
           link: {
             label: { pt: "Ver seleção de planos", en: "View plan selection" },
@@ -237,8 +301,12 @@ const profile = {
         {
           name: "Fast Checkout",
           description: {
-            pt: "Liderei a migração incremental do Fast Checkout do monólito para um microsserviço com Amazon SQS e rede interna. Automatizei a validação do fluxo com Cypress e testes de integração com K9.",
-            en: "Led the incremental migration of Fast Checkout from the monolith to a microservice using Amazon SQS and internal networking. Automated checkout validation with Cypress and K9 integration tests.",
+            pt: "Liderei a migração do Fast Checkout do monólito para um microsserviço com Amazon SQS e rede interna. Automatizei a validação com Cypress e K9.",
+            en: "Led the Fast Checkout migration from the monolith to a microservice using Amazon SQS and internal networking. Automated validation with Cypress and K9.",
+          },
+          result: {
+            pt: "A jornada de contratação caiu para menos de 3 minutos, com tempo de resposta de referência de 220 ms por requisição e melhorias de observabilidade e monitoramento.",
+            en: "The purchase flow took under 3 minutes, with a 220 ms reference response time per request and improved observability and monitoring.",
           },
           link: {
             label: { pt: "Ver Fast Checkout", en: "View Fast Checkout" },
@@ -248,8 +316,12 @@ const profile = {
         {
           name: { pt: "Cadastro simplificado", en: "Simplified sign-up" },
           description: {
-            pt: "Desenvolvi com o time um fluxo simplificado de cadastro e onboarding para testar uma jornada mais curta de aquisição.",
-            en: "Helped build and test a simplified sign-up and onboarding flow as a shorter path for customer acquisition.",
+            pt: "Desenvolvi com o time um cadastro e onboarding simplificados para mostrar o valor do produto na primeira interação.",
+            en: "Helped build a simplified sign-up and onboarding flow to demonstrate product value on the first interaction.",
+          },
+          result: {
+            pt: "O envio de documentos para assinatura por contas em teste aumentou 7%.",
+            en: "Documents sent for signature by trial accounts increased by 7%.",
           },
           link: {
             label: { pt: "Ver cadastro", en: "View sign-up" },
@@ -272,8 +344,12 @@ const profile = {
             en: "Júlia, conversational AI assistant",
           },
           description: {
-            pt: "Implementei a lógica da Júlia, assistente de IA para aquisição de produtos, com processamento distribuído por filas, integração com n8n e registro de processamento no Redis.",
-            en: "Implemented the logic for Júlia, a conversational AI assistant that helps customers purchase products, using distributed queues, n8n integration, and processing records stored in Redis.",
+            pt: "Implementei a Júlia, assistente de IA para aquisição de produtos, com processamento distribuído por filas, integração com n8n e registros no Redis.",
+            en: "Implemented Júlia, a conversational AI assistant for purchasing products, using distributed queues, n8n, and Redis.",
+          },
+          result: {
+            pt: "Ao recomendar o Plus a clientes que consideravam o Start, a Júlia aumentou em 5% as contratações com upgrade de Start para Plus.",
+            en: "By recommending Plus to customers considering Start, Júlia increased purchases involving a Start-to-Plus upgrade by 5%.",
           },
           link: {
             label: {
@@ -293,15 +369,15 @@ const profile = {
       role: "Senior Developer (Developer + DevOps)",
       company: "Olho no Carro → Gringo → Sem Parar",
       location: { pt: "São Paulo (Brasil)", en: "São Paulo (Brazil)" },
-      period: "2023–2025",
+      period: { start: "2023-10", end: "2025-08" },
       bullets: [
         {
           pt: "Evoluí o sistema central do app e liderei a migração de front-ends monolíticos para aplicações modulares.",
           en: "Developed the core system behind the app and led the migration from monolithic front ends to modular front-end applications.",
         },
         {
-          pt: "Entreguei um serviço de mensagens em TypeScript e Go e uma solução de rastreamento de usuários com AWS Lambda, RabbitMQ e Google Cloud Data Lake.",
-          en: "Delivered a messaging service in TypeScript and Go and a user tracking solution using AWS Lambda, RabbitMQ, and a Google Cloud data lake.",
+          pt: "Entreguei um serviço de mensagens em TypeScript e Go e uma biblioteca de rastreamento de usuários integrada com AWS, RabbitMQ e Google Cloud.",
+          en: "Delivered a messaging service in TypeScript and Go and a user tracking library integrated with AWS, RabbitMQ, and Google Cloud.",
         },
         {
           pt: "Acompanhei 2 aquisições enquanto a empresa crescia de startup para uma operação internacional.",
@@ -322,19 +398,19 @@ const profile = {
         pt: "São Paulo (BR) / Nova York (EUA)",
         en: "São Paulo (Brazil) / New York (US)",
       },
-      period: "2021–2023",
+      period: { start: "2021-01", end: "2023-10" },
       bullets: [
         {
-          pt: "Construí e otimizei aplicações e integrações com foco em arquitetura de software e microsserviços.",
-          en: "Built and optimized applications and integrations with a focus on software architecture and microservices.",
+          pt: "Migrei sistemas monolíticos para microsserviços, melhorando o desempenho e a escalabilidade de aplicações de automação criativa.",
+          en: "Migrated monolithic systems to microservices, improving performance and scalability for creative automation applications.",
         },
         {
           pt: "Desenvolvi automações criativas em Ruby, soluções de escalabilidade em Elixir, módulos Java para pipelines de mídia e front-ends React com design system próprio.",
           en: "Worked on creative automation in Ruby, scalability in Elixir, Java modules for media pipelines, and React front ends using an in-house design system.",
         },
         {
-          pt: "Acompanhei uma aquisição internacional e trabalhei presencialmente em Nova York.",
-          en: "Worked through an international acquisition and spent time working on-site in New York.",
+          pt: "Acompanhei a aquisição internacional e trabalhei por dois meses presencialmente em Nova York.",
+          en: "Worked through the international acquisition, including two months on-site in New York.",
         },
       ],
       stack:
@@ -344,7 +420,7 @@ const profile = {
       role: "Mid-Level Full-Stack Developer",
       company: "Pontomais",
       location: curitiba,
-      period: "2020–2021",
+      period: { start: "2020-07", end: "2021-01" },
       bullets: [
         {
           pt: "Mantive e evoluí sistemas de RH e controle de ponto com Ruby no back-end e React no front-end.",
@@ -364,8 +440,8 @@ const profile = {
     {
       role: "Mid-Level Full-Stack Developer (Contract)",
       company: "Checkplant Sistemas",
-      location: curitiba,
-      period: "2020-2020",
+      location: { pt: "Pelotas, RS (Brasil)", en: "Pelotas, RS (Brazil)" },
+      period: { start: "2020-03", end: "2020-07" },
       bullets: [
         {
           pt: "Mantive e evoluí sistemas para agronomia em um contrato de curto prazo.",
@@ -383,7 +459,7 @@ const profile = {
       role: "Full-Stack Developer (Junior → Mid-Level)",
       company: "Social Wave",
       location: curitiba,
-      period: "2018–2020",
+      period: { start: "2018-10", end: "2020-02" },
       bullets: [
         {
           pt: "Mantive e evoluí uma plataforma de venda de ingressos para eventos orgânicos.",
@@ -400,7 +476,7 @@ const profile = {
       role: "Full-Stack Developer (Junior)",
       company: "Grupo ABL",
       location: curitiba,
-      period: "2017-2018",
+      period: { start: "2018-02", end: "2018-11" },
       bullets: [
         {
           pt: "Atuei em projetos de IA e blockchain e desenvolvi soluções de reconhecimento de fala com TensorFlow e Dialogflow.",
@@ -506,9 +582,10 @@ function localizeExperience(
       exp.companyContext && localize(exp.companyContext, language),
     location: exp.location && localize(exp.location, language),
     bullets: exp.bullets.map((bullet) => localize(bullet, language)),
-    projects: exp.projects?.map(({ name, description, link }) => ({
+    projects: exp.projects?.map(({ name, description, result, link }) => ({
       name: localize(name, language),
       description: localize(description, language),
+      result: result && localize(result, language),
       link: link && { ...link, label: localize(link.label, language) },
     })),
     stack: localize(exp.stack, language),

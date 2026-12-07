@@ -1,4 +1,4 @@
-import { formatPeriod, type Profile } from "../constants";
+import { formatExperiencePeriod, type Profile } from "../constants";
 import type { PortfolioLanguage } from "../portfolioCopy";
 
 export type JobDetails = {
@@ -51,12 +51,14 @@ export function buildCoverLetterPrompt(job: JobDetails, profile: Profile, langua
   ].filter(Boolean).join("\n\n");
 
   const experience = profile.experiences.map((entry) => {
-    const period = entry.period ? ` (${formatPeriod(entry.period)})` : "";
+    const period = entry.period ? ` (${formatExperiencePeriod(entry.period, language)})` : "";
     return [
       `${entry.role}, ${entry.company}${period}`,
       entry.companyContext,
       ...entry.bullets.map((bullet) => `- ${bullet}`),
-      ...(entry.projects ?? []).map(({ name, description }) => `- ${name} - ${description}`),
+      ...(entry.projects ?? []).map(({ name, description, result }) => (
+        `- ${name} - ${[description, result].filter(Boolean).join(" ")}`
+      )),
     ].filter(Boolean).join("\n");
   });
 
