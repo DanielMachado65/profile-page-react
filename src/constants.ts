@@ -17,7 +17,7 @@ type ExperienceProject<Text> = {
 type ExperiencePeriod = string | { start: string; end?: string };
 
 export type Experience<Text = string> = {
-  role: string;
+  role: Text;
   company: string;
   companyContext?: Text;
   location?: Text;
@@ -122,7 +122,10 @@ const educationLocation = {
 
 const profile = {
   name: "Daniel Machado Pintos",
-  title: "Tech Lead · Software Engineer",
+  title: {
+    pt: "Líder técnico · Engenheiro de software",
+    en: "Tech Lead · Software Engineer",
+  },
   photo: "https://github.com/danielmachado65.png",
   portfolioUrl: "https://danielmachado65.github.io/profile-page-react/",
   contacts: [
@@ -152,7 +155,7 @@ const profile = {
     },
   ],
   summary: {
-    pt: "Tech Lead e engenheiro de software full-stack com experiência em liderança de equipes, aquisição de clientes e experimentação orientada por métricas. Atuação com Ruby, Go, Elixir, TypeScript, Vue.js e React, além de arquitetura de microsserviços, sistemas de recomendação, IA e infraestrutura na AWS.",
+    pt: "Líder técnico e engenheiro de software full stack com experiência em liderança de equipes, aquisição de clientes e experimentação orientada por métricas. Atuação com Ruby, Go, Elixir, TypeScript, Vue.js e React, além de arquitetura de microsserviços, sistemas de recomendação, IA e infraestrutura na AWS.",
     en: "Tech Lead and full-stack software engineer with experience leading teams, building customer acquisition flows, and running data-driven experiments. Hands-on experience with Ruby, Go, Elixir, TypeScript, Vue.js, React, microservices, recommendation systems, AI, and AWS infrastructure.",
   },
   education: [
@@ -180,7 +183,7 @@ const profile = {
     {
       course: {
         pt: "Tecnólogo em Análise e Desenvolvimento de Sistemas",
-        en: "Technology Degree in Systems Analysis and Development",
+        en: "Undergraduate Technology Degree in Systems Analysis and Development",
       },
       org: university,
       location: educationLocation.curitiba,
@@ -233,7 +236,7 @@ const profile = {
     },
     {
       id: "cloud",
-      area: "DevOps / Cloud",
+      area: { pt: "DevOps e nuvem", en: "DevOps and Cloud" },
       items: [
         "AWS",
         "Amazon SQS / SNS",
@@ -265,13 +268,13 @@ const profile = {
   // Ordem da experiência mais recente para a mais antiga.
   experiences: [
     {
-      role: "Tech Lead",
+      role: { pt: "Líder técnico", en: "Tech Lead" },
       company: "Clicksign",
       location: { pt: "São Paulo (Brasil)", en: "São Paulo (Brazil)" },
       period: { start: "2025-11", end: "2026-12" },
       bullets: [
         {
-          pt: "Liderei a equipe de aquisição e ativação de clientes e, após a divisão em duas equipes, segui como Tech Lead de uma delas. Alinhei prioridades de produto e engenharia com PM e VL.",
+          pt: "Liderei a equipe de aquisição e ativação de clientes e, após a divisão em duas equipes, segui como líder técnico de uma delas. Alinhei prioridades de produto e engenharia com PM e VL.",
           en: "Led the customer acquisition and activation team. After it split in two, continued as tech lead for one team and aligned product and engineering priorities with the PM and VL.",
         },
         {
@@ -282,7 +285,7 @@ const profile = {
       projects: [
         {
           name: {
-            pt: "CMS de experimentação e recomendação de planos",
+            pt: "CMS para experimentação e recomendação de planos",
             en: "CMS for experimentation and plan recommendations",
           },
           description: {
@@ -330,17 +333,17 @@ const profile = {
         },
         {
           name: {
-            pt: "Outbox Pattern para validações de segurança",
+            pt: "Padrão Outbox para validações de segurança",
             en: "Outbox pattern for security checks",
           },
           description: {
-            pt: "Iniciei a adoção do Outbox Pattern com Amazon SNS para executar validações de segurança na Receita Federal de forma assíncrona, sem bloquear o fluxo do usuário.",
+            pt: "Iniciei a adoção do padrão Outbox com Amazon SNS para executar validações de segurança na Receita Federal de forma assíncrona, sem bloquear o fluxo do usuário.",
             en: "Initiated adoption of the outbox pattern with Amazon SNS so security checks with Brazil’s Federal Revenue Service could run in the background while users continued through the flow.",
           },
         },
         {
           name: {
-            pt: "Júlia, assistente conversacional de IA",
+            pt: "Júlia, assistente de IA conversacional",
             en: "Júlia, conversational AI assistant",
           },
           description: {
@@ -366,7 +369,10 @@ const profile = {
       },
     },
     {
-      role: "Senior Developer (Developer + DevOps)",
+      role: {
+        pt: "Desenvolvedor de software sênior (DevOps)",
+        en: "Senior Software Developer (DevOps)",
+      },
       company: "Olho no Carro → Gringo → Sem Parar",
       location: { pt: "São Paulo (Brasil)", en: "São Paulo (Brazil)" },
       period: { start: "2023-10", end: "2025-08" },
@@ -388,7 +394,10 @@ const profile = {
         "TypeScript (NestJS), React, Node, Go, Elixir, Flutter, RabbitMQ, AWS Lambda & Lambda@Edge, microservices, MongoDB, PostgreSQL, EventBridge; Infra: AWS (API Gateway, SQS, SES, ECS, ECR, EC2…), Pulumi, Docker.",
     },
     {
-      role: "Senior Full-Stack Developer + DevOps",
+      role: {
+        pt: "Desenvolvedor full stack sênior (DevOps)",
+        en: "Senior Full-Stack Developer (DevOps)",
+      },
       company: "VidMob",
       companyContext: {
         pt: "Atuação iniciada na Chiligum, que se tornou subsidiária da VidMob.",
@@ -417,7 +426,10 @@ const profile = {
         "Ruby (Rails, Sinatra DDL), TypeScript (Node), Elixir (Phoenix), Angular, React, Sidekiq, Docker, Java (Maven), microservices, Vector, MongoDB, PostgreSQL, GraphQL; Infra: AWS (CloudFormation, Lambda, EC2, API Gateway…), Terraform.",
     },
     {
-      role: "Mid-Level Full-Stack Developer",
+      role: {
+        pt: "Desenvolvedor full stack pleno",
+        en: "Mid-Level Full-Stack Developer",
+      },
       company: "Pontomais",
       location: curitiba,
       period: { start: "2020-07", end: "2021-01" },
@@ -438,7 +450,10 @@ const profile = {
       stack: "Ruby, React; Infra: Google Cloud.",
     },
     {
-      role: "Mid-Level Full-Stack Developer (Contract)",
+      role: {
+        pt: "Desenvolvedor full stack pleno (contrato)",
+        en: "Mid-Level Full-Stack Developer (Contract)",
+      },
       company: "Checkplant Sistemas",
       location: { pt: "Pelotas, RS (Brasil)", en: "Pelotas, RS (Brazil)" },
       period: { start: "2020-03", end: "2020-07" },
@@ -456,7 +471,10 @@ const profile = {
         "Ruby, Elixir, Java (Maven), TypeScript (NestJS), React; Infra: AWS (Terraform, EventBridge).",
     },
     {
-      role: "Full-Stack Developer (Junior → Mid-Level)",
+      role: {
+        pt: "Desenvolvedor full stack (júnior a pleno)",
+        en: "Full-Stack Developer (Junior to Mid-Level)",
+      },
       company: "Social Wave",
       location: curitiba,
       period: { start: "2018-10", end: "2020-02" },
@@ -473,7 +491,10 @@ const profile = {
       stack: "Ruby (Rails & Padrino), React (MobX), React Native.",
     },
     {
-      role: "Full-Stack Developer (Junior)",
+      role: {
+        pt: "Desenvolvedor full stack júnior",
+        en: "Junior Full-Stack Developer",
+      },
       company: "Grupo ABL",
       location: curitiba,
       period: { start: "2018-02", end: "2018-11" },
@@ -578,6 +599,7 @@ function localizeExperience(
 ): Experience {
   return {
     ...exp,
+    role: localize(exp.role, language),
     companyContext:
       exp.companyContext && localize(exp.companyContext, language),
     location: exp.location && localize(exp.location, language),
@@ -595,6 +617,7 @@ function localizeExperience(
 export function getProfile(language: PortfolioLanguage) {
   return {
     ...profile,
+    title: localize(profile.title, language),
     contacts: profile.contacts.map((contact) => ({
       ...contact,
       label: localize(contact.label, language),
