@@ -50,10 +50,16 @@ function parseMonthStart(value?: string) {
 
 export function extractPeriodRange(period?: ExperiencePeriod) {
   if (period && typeof period !== "string") {
-    return { start: parseMonthStart(period.start), end: parseMonthStart(period.end) };
+    return {
+      start: parseMonthStart(period.start),
+      end: parseMonthStart(period.end),
+    };
   }
 
-  const segments = period?.split(/[–-]/).map((part) => part.trim()).filter(Boolean);
+  const segments = period
+    ?.split(/[–-]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
 
   return {
     start: parseYearStart(segments?.[0]),
@@ -70,7 +76,11 @@ function getApproximateTenureYears(period?: string) {
   return new Date(end).getUTCFullYear() - new Date(start).getUTCFullYear();
 }
 
-export function formatExperiencePeriod(period: ExperiencePeriod, language: PortfolioLanguage, separator = " – ") {
+export function formatExperiencePeriod(
+  period: ExperiencePeriod,
+  language: PortfolioLanguage,
+  separator = " – ",
+) {
   if (typeof period === "string") return formatPeriod(period, separator);
 
   const { start, end } = extractPeriodRange(period);
@@ -81,15 +91,28 @@ export function formatExperiencePeriod(period: ExperiencePeriod, language: Portf
     timeZone: "UTC",
   });
   if (!end) {
-    return localize({ pt: `Início em ${formatter.format(start)}`, en: `Started ${formatter.format(start)}` }, language);
+    return localize(
+      {
+        pt: `Início em ${formatter.format(start)}`,
+        en: `Started ${formatter.format(start)}`,
+      },
+      language,
+    );
   }
-  return start === end ? formatter.format(start) : `${formatter.format(start)}${separator}${formatter.format(end)}`;
+  return start === end
+    ? formatter.format(start)
+    : `${formatter.format(start)}${separator}${formatter.format(end)}`;
 }
 
-export function formatExperienceTenure(period: ExperiencePeriod | undefined, language: PortfolioLanguage) {
+export function formatExperienceTenure(
+  period: ExperiencePeriod | undefined,
+  language: PortfolioLanguage,
+) {
   if (!period || typeof period === "string") {
     const years = getApproximateTenureYears(period);
-    return years === undefined ? undefined : portfolioCopy[language].experienceTenure(years);
+    return years === undefined
+      ? undefined
+      : portfolioCopy[language].experienceTenure(years);
   }
 
   const { start, end } = extractPeriodRange(period);
@@ -98,11 +121,18 @@ export function formatExperienceTenure(period: ExperiencePeriod | undefined, lan
   const first = new Date(start);
   const last = new Date(end);
   // Month-only LinkedIn ranges count both the starting and ending months.
-  const months = (last.getUTCFullYear() - first.getUTCFullYear()) * 12
-    + last.getUTCMonth() - first.getUTCMonth() + 1;
+  const months =
+    (last.getUTCFullYear() - first.getUTCFullYear()) * 12 +
+    last.getUTCMonth() -
+    first.getUTCMonth() +
+    1;
   const locale = portfolioLocales[language].tag;
   const formatUnit = (value: number, unit: "year" | "month") =>
-    new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "long" }).format(value);
+    new Intl.NumberFormat(locale, {
+      style: "unit",
+      unit,
+      unitDisplay: "long",
+    }).format(value);
   const years = Math.floor(months / 12);
   const remaining = months % 12;
   const parts = [
@@ -120,7 +150,10 @@ const university = {
 };
 const educationLocation = {
   curitiba: { pt: "Curitiba, Brasil", en: "Curitiba, Brazil" },
-  saoPaulo: { pt: "Estado de São Paulo, Brasil", en: "São Paulo State, Brazil" },
+  saoPaulo: {
+    pt: "Estado de São Paulo, Brasil",
+    en: "São Paulo State, Brazil",
+  },
 };
 
 const profile = {
@@ -335,8 +368,8 @@ const profile = {
             en: "Built a simpler sign-up and onboarding flow with the team so new users could see the product’s value during their first interaction.",
           },
           result: {
-            pt: "O número de documentos que contas em período de teste enviaram para assinatura subiu 7%.",
-            en: "The number of documents trial accounts sent for signature rose by 7%.",
+            pt: "O número de documentos das contas teve um aumento de 4% em contas trial",
+            en: "The number of documents trial accounts sent for signature rose by 4%.",
           },
           link: {
             label: { pt: "Ver cadastro", en: "View sign-up" },
@@ -387,13 +420,13 @@ const profile = {
         pt: "Desenvolvedor de software sênior (DevOps)",
         en: "Senior Software Developer (DevOps)",
       },
-      company: "Olho no Carro → Gringo → Sem Parar",
+      company: "Sem Parar Corpay",
       location: { pt: "São Paulo (Brasil)", en: "São Paulo (Brazil)" },
       period: { start: "2023-10", end: "2025-08" },
       bullets: [
         {
-          pt: "Evoluí o sistema central do app e liderei a migração de front-ends monolíticos para aplicações modulares.",
-          en: "Developed the app’s core system and led the migration from monolithic frontends to modular applications.",
+          pt: "Desenvolvi o sistema central do app, incluindo a consulta veicular, que usava filas para processar solicitações em uma arquitetura distribuída.",
+          en: "Developed the app’s core system, including a vehicle history lookup that used queues to process requests across a distributed backend.",
         },
         {
           pt: "Entreguei um serviço de mensagens em TypeScript e Go e uma biblioteca de rastreamento de usuários integrada com AWS, RabbitMQ e Google Cloud.",
@@ -402,6 +435,24 @@ const profile = {
         {
           pt: "Acompanhei 2 aquisições enquanto a empresa crescia de startup para uma operação internacional.",
           en: "Worked through two acquisitions as the company grew from a startup into an international business.",
+        },
+      ],
+      result: {
+        pt: "O tempo médio da consulta veicular caiu de 30 para 5 segundos.",
+        en: "Average vehicle lookup time fell from 30 seconds to 5 seconds.",
+      },
+      projects: [
+        {
+          id: "vehicle-history-lookup",
+          name: { pt: "Consulta veicular", en: "Vehicle history lookup" },
+          description: {
+            pt: "Liderei a migração das telas da consulta veicular do front-end monolítico para aplicações modulares.",
+            en: "Led the migration of the vehicle lookup screens from the monolithic frontend to modular applications.",
+          },
+          link: {
+            label: { pt: "Ver exemplo de consulta", en: "View sample vehicle lookup" },
+            href: "https://www.olhonocarro.com.br/test-drive/6b171bd358690f93131e2aaa/",
+          },
         },
       ],
       stack:
@@ -619,14 +670,16 @@ function localizeExperience(
     location: exp.location && localize(exp.location, language),
     bullets: exp.bullets.map((bullet) => localize(bullet, language)),
     result: exp.result && localize(exp.result, language),
-    projects: exp.projects?.map(({ id, name, description, validation, result, link }) => ({
-      id,
-      name: localize(name, language),
-      description: localize(description, language),
-      validation: validation && localize(validation, language),
-      result: result && localize(result, language),
-      link: link && { ...link, label: localize(link.label, language) },
-    })),
+    projects: exp.projects?.map(
+      ({ id, name, description, validation, result, link }) => ({
+        id,
+        name: localize(name, language),
+        description: localize(description, language),
+        validation: validation && localize(validation, language),
+        result: result && localize(result, language),
+        link: link && { ...link, label: localize(link.label, language) },
+      }),
+    ),
     stack: localize(exp.stack, language),
   };
 }
@@ -644,7 +697,8 @@ export function getProfile(language: PortfolioLanguage) {
       ...entry,
       course: localize(entry.course, language),
       org: localize(entry.org, language),
-      location: "location" in entry ? localize(entry.location, language) : undefined,
+      location:
+        "location" in entry ? localize(entry.location, language) : undefined,
       period: localize(entry.period, language),
     })),
     languages: profile.languages.map(({ name, level }) => ({
